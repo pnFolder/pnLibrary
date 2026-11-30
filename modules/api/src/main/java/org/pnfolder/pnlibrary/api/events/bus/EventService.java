@@ -16,14 +16,15 @@ import org.pnfolder.pnlibrary.api.plugin.PluginId;
 /**
  * Process-wide platform-independent event bus.
  *
- * <p>Use {@link #scope(PluginId)} once per {@link PluginId} and retain the returned handle. Event classes and
+ * <p>Plugins get their scope from {@code ModuleContext.getEvents()}. Without a module context use
+ * {@link #scope(PluginId)} once per {@link PluginId} and retain the returned handle; subscribe through the scope. Event classes and
  * listeners depend only on {@code pnlibrary-api}, so the same code runs on Bukkit, BungeeCord, and Velocity.
  * {@link #callEvent} invokes matching listeners immediately on the calling thread and returns only after dispatch has
  * finished. This makes mutable and resulted events predictable: their final state is available as soon as the method
  * returns. Scope mutation and shutdown are safe from arbitrary threads.
  */
 @ApiStatus.NonExtendable
-public interface EventService extends AutoCloseable {
+public interface EventService extends EventPublisher, AutoCloseable {
     /** Returns the existing plugin scope or creates it atomically. */
     @NotNull
     EventScope scope(@NotNull PluginId pluginId);
@@ -35,37 +36,6 @@ public interface EventService extends AutoCloseable {
      */
     @NotNull
     EventScope scope(@NotNull PluginId pluginId, @NotNull PluginId plugin, @NotNull ModuleId module);
-
-    /** Registers all annotated methods from {@code listener} under {@code pluginId}. */
-    @NotNull
-    default EventListenerRegistration register(@NotNull PluginId pluginId, @NotNull Listener listener) {
-        return scope(pluginId).register(listener);
-    }
-
-    /** Registers one typed listener under {@code pluginId} using normal priority. */
-    @NotNull
-    default <E extends Event> EventSubscription subscribe(
-            @NotNull PluginId pluginId, @NotNull Class<E> eventType, @NotNull Consumer<E> listener) {
-        return scope(pluginId).subscribe(eventType, listener);
-    }
-
-    /** Registers one typed listener under {@code pluginId} with complete dispatch options. */
-    @NotNull
-    default <E extends Event> EventSubscription subscribe(
-            @NotNull PluginId pluginId,
-            @NotNull Class<E> eventType,
-            int priority,
-            boolean ignoreDenied,
-            @NotNull Consumer<E> listener) {
-        return scope(pluginId).subscribe(eventType, priority, ignoreDenied, listener);
-    }
-
-    /**
-     * Invokes every matching listener synchronously and returns the same event instance. Listener-written fields and
-     * results are final when this method returns.
-     */
-    @NotNull
-    <E extends Event> E callEvent(@NotNull E event);
 
     /**
      * Dispatches {@code event} on the bus's own background thread ({@link DispatchMode#ASYNC}) and completes with the

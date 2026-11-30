@@ -77,7 +77,7 @@ public interface PluginRegistration extends AutoCloseable, MinecraftSupportDecla
 
     /**
      * Logger of the whole plugin: lines read {@code [plugin]} and land in the support report under the plugin.
-     * A module has its own logger in {@link ModuleContext#getLogger()}, which writes {@code [plugin] [module]}.
+     * A module has its own logger in {@link ModuleContext#getLogger()}, which writes {@code [plugin@module]}.
      */
     @NotNull
     PnLogger getLogger();
