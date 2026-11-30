@@ -61,17 +61,27 @@ public final class DiagnosticCapture implements PlatformLogging {
 
     public void write(@NotNull Object owner, @NotNull LogLevel level, @NotNull String message,
                       @Nullable Throwable error, @NotNull Map<String, ?> context) {
-        output(owner, level, message, error, capture(owner, level, message, error, true, context));
+        output(owner, level, message, error, capture(owner, level, message, error, true, context), this::emitNative);
+    }
+
+    /** Like {@link #write}, for a line that carries its own {@code [plugin@module]} tag. */
+    public void writeTagged(@NotNull Object owner, @NotNull LogLevel level, @NotNull String message,
+                            @Nullable Throwable error, @NotNull Map<String, ?> context) {
+        output(owner, level, message, error, capture(owner, level, message, error, true, context), this::emitTagged);
     }
 
     /** Prints the line like {@link #write} but keeps it out of the journal, the error report and the incident buffer. */
     public void writeUnrecorded(@NotNull Object owner, @NotNull LogLevel level, @NotNull String message,
                                 @Nullable Throwable error) {
-        output(owner, level, message, error, null);
+        output(owner, level, message, error, null, this::emitNative);
+    }
+
+    private interface Printer {
+        void print(Object owner, LogLevel level, String message, Throwable error);
     }
 
     private void output(Object owner, LogLevel level, String message, Throwable error,
-                        DiagnosticLogBuffer.CaptureResult result) {
+                        DiagnosticLogBuffer.CaptureResult result, Printer printer) {
         if (level == LogLevel.DEBUG) {
             return;
         }
@@ -84,7 +94,7 @@ public final class DiagnosticCapture implements PlatformLogging {
             return;
         }
         rememberEcho(level, text);
-        emitNative(owner, level, text, text.equals(message) ? error : null);
+        printer.print(owner, level, text, text.equals(message) ? error : null);
     }
 
     @Override
@@ -165,6 +175,10 @@ public final class DiagnosticCapture implements PlatformLogging {
             + error.getClass().getSimpleName() + ": " + error.getMessage();
         rememberEcho(LogLevel.ERROR, message);
         emitNative(owner, LogLevel.ERROR, message, error);
+    }
+
+    private void emitTagged(Object owner, LogLevel level, String message, Throwable error) {
+        emit(() -> nativeLogging.logTagged(owner, level, LogLevelMarks.decorate(level, message), error));
     }
 
     private void emitNative(Object owner, LogLevel level, String message, Throwable error) {

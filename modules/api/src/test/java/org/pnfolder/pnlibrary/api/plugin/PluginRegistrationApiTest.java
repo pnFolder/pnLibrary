@@ -22,10 +22,11 @@ class PluginRegistrationApiTest {
             assertFalse(method.getName().equals("modules") || method.getName().equals("unregisterOwner"));
         }
 
-        assertEquals(1, registrations.size());
-        assertEquals(PluginRegistration.class, registrations.get(0).getReturnType());
-        assertEquals(1, registrations.get(0).getParameterTypes().length);
-        assertEquals(Object.class, registrations.get(0).getParameterTypes()[0]);
+        assertEquals(2, registrations.size());
+        for (Method registration : registrations) {
+            assertEquals(PluginRegistration.class, registration.getReturnType());
+            assertEquals(Object.class, registration.getParameterTypes()[0]);
+        }
     }
 
     @Test

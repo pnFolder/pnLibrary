@@ -18,11 +18,13 @@ import java.util.Map;
 public final class ModuleLogging implements LoggingService {
     private final DiagnosticCapture capture;
     private final BoxEnvironment environment;
+    private final PlatformOwnership ownership;
 
     public ModuleLogging(@NotNull PlatformLogging logging, @NotNull PlatformOwnership ownership,
                          @NotNull PlatformSnapshotProvider diagnostics, @NotNull PlatformIdentity identity,
                          @NotNull DiagnosticCapture capture) {
         this.capture = Objects.requireNonNull(capture, "capture");
+        this.ownership = Objects.requireNonNull(ownership, "ownership");
         this.environment = new BoxEnvironment(logging, ownership, diagnostics, identity, capture);
     }
 
@@ -46,16 +48,17 @@ public final class ModuleLogging implements LoggingService {
 
     @Override
     public @NotNull PnLogger logger(@NotNull Object owner, @NotNull String name) {
+        String prefix = LoggerTag.of(ownership, owner, name);
         return new PnLogger() {
             @Override
             public void log(@NotNull LogLevel level, @NotNull String message, @Nullable Throwable error,
                             @NotNull Map<String, ?> context) {
-                capture.write(owner, level, "[" + name + "] " + message, error, context);
+                capture.writeTagged(owner, level, prefix + message, error, context);
             }
 
             @Override
             public void record(@NotNull LogLevel level, @NotNull String message, @Nullable Throwable error) {
-                capture.captureOnly(owner, level, "[" + name + "] " + message, error);
+                capture.captureOnly(owner, level, prefix + message, error);
             }
         };
     }

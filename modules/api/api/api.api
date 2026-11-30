@@ -2169,6 +2169,7 @@ public abstract interface class org/pnfolder/pnlibrary/api/plugin/PluginRegistra
 	public fun getAllLibraries ()Ljava/util/List;
 	public abstract fun getId ()Lorg/pnfolder/pnlibrary/api/plugin/PluginId;
 	public abstract fun getLibraries ()Lorg/pnfolder/pnlibrary/api/libraries/ModuleLibraries;
+	public abstract fun getLogger ()Lorg/pnfolder/pnlibrary/api/logging/PnLogger;
 	public fun getModule (Ljava/lang/String;)Lorg/pnfolder/pnlibrary/api/plugin/ModuleContext;
 	public abstract fun getModule (Lorg/pnfolder/pnlibrary/api/plugin/ModuleId;)Lorg/pnfolder/pnlibrary/api/plugin/ModuleContext;
 	public abstract fun getOwner ()Ljava/lang/Object;
@@ -2185,6 +2186,7 @@ public abstract interface class org/pnfolder/pnlibrary/api/plugin/PluginRegistra
 	public abstract fun registerModule (Lorg/pnfolder/pnlibrary/api/plugin/ModuleId;Lorg/pnfolder/pnlibrary/api/plugin/control/PluginModule;Ljava/util/function/Consumer;)Lorg/pnfolder/pnlibrary/api/plugin/ModuleContext;
 	public fun requireModule (Ljava/lang/String;)Lorg/pnfolder/pnlibrary/api/plugin/ModuleContext;
 	public fun requireModule (Lorg/pnfolder/pnlibrary/api/plugin/ModuleId;)Lorg/pnfolder/pnlibrary/api/plugin/ModuleContext;
+	public abstract fun setup (Ljava/util/function/Consumer;)V
 	public fun unregisterModule (Ljava/lang/String;)V
 	public abstract fun unregisterModule (Lorg/pnfolder/pnlibrary/api/plugin/ModuleId;)V
 }
@@ -2197,6 +2199,7 @@ public abstract interface class org/pnfolder/pnlibrary/api/plugin/PluginRegistry
 	public fun getById (Lorg/pnfolder/pnlibrary/api/plugin/PluginId;)Lorg/pnfolder/pnlibrary/api/plugin/PluginRegistration;
 	public fun libraryUsage ()Ljava/util/List;
 	public abstract fun register (Ljava/lang/Object;)Lorg/pnfolder/pnlibrary/api/plugin/PluginRegistration;
+	public fun register (Ljava/lang/Object;Ljava/util/function/Consumer;)Lorg/pnfolder/pnlibrary/api/plugin/PluginRegistration;
 	public fun require (Ljava/lang/Object;)Lorg/pnfolder/pnlibrary/api/plugin/PluginRegistration;
 	public fun requireById (Lorg/pnfolder/pnlibrary/api/plugin/PluginId;)Lorg/pnfolder/pnlibrary/api/plugin/PluginRegistration;
 	public abstract fun unregister (Ljava/lang/Object;)V

@@ -69,7 +69,7 @@ public final class PnLibraryRegistrationExample implements AutoCloseable {
                     .maximumVersionExclusive("2.0.0")
                     .github("pnFolder", "pnClans")
                     .required(true)
-                    .downloadPolicy(DownloadPolicy.AUTOMATIC));   // MANUAL | AUTOMATIC | FORCED
+                    .downloadPolicy(DownloadPolicy.AUTOMATIC));   // MANUAL | AUTOMATIC
             // Чужой плагин.
             deps.plugin("Vault", "1.7", e -> e
                     .downloadPage("https://www.spigotmc.org/resources/vault.34315/")
@@ -96,7 +96,7 @@ public final class PnLibraryRegistrationExample implements AutoCloseable {
         setup.downloads(plugin.getDataFolder().toPath(), d -> d.file("geoip", f -> f
                 .url("https://example.com/geoip.mmdb")
                 .optional()                                         // без файла плагин всё равно работает
-                .policy(DownloadPolicy.AUTOMATIC)                  // MANUAL | AUTOMATIC | FORCED
+                .policy(DownloadPolicy.AUTOMATIC)                  // MANUAL | AUTOMATIC
                 .integrity(1_000_000L, "sha256...")
                 .destination(DownloadDestination.DATA_FOLDER, "geoip.mmdb")   // или CACHE
                 .java(8)));

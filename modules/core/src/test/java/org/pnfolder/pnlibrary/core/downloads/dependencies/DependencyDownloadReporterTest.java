@@ -76,10 +76,10 @@ class DependencyDownloadReporterTest {
     void theCommandInTheAdviceIsTheOneThatWorksOnThisPlatform() {
         List<String> onProxy = new ArrayList<>();
         PlatformAdapter proxyPlatform = platformInto(onProxy, PlatformType.VELOCITY);
-        new DependencyDownloadReporter(proxyPlatform, proxyPlatform, "pnproxy").missing(new Object(), group(), false);
+        new DependencyDownloadReporter(proxyPlatform, proxyPlatform, "pnproxy").missing(new Object(), group());
         List<String> onServer = new ArrayList<>();
         PlatformAdapter serverPlatform = platformInto(onServer, PlatformType.VELOCITY);
-        new DependencyDownloadReporter(serverPlatform, serverPlatform).missing(new Object(), group(), false);
+        new DependencyDownloadReporter(serverPlatform, serverPlatform).missing(new Object(), group());
 
         assertTrue(any(onProxy, "pnproxy deps install abc123"));
         assertFalse(any(onProxy, "deps auto"));
@@ -104,7 +104,7 @@ class DependencyDownloadReporterTest {
                 Collections.emptyList()).withRequired(false)), registration);
 
         PlatformAdapter platform = platformInto(output, PlatformType.VELOCITY);
-        new DependencyDownloadReporter(platform, platform).missing(new Object(), group, false);
+        new DependencyDownloadReporter(platform, platform).missing(new Object(), group);
 
         String text = String.join(" ", output);
         assertTrue(text.contains("Обязательные"));
@@ -114,6 +114,8 @@ class DependencyDownloadReporterTest {
         assertTrue(text.contains("mirror.example.org/Vault.jar"));
         assertTrue(text.contains("SHA-256 автора"));
         assertTrue(text.contains("Essentials 2.20.0+"));
+        assertTrue(text.contains("Вставь в консоль: pn deps install abc123"), text);
+        assertTrue(text.contains("Скачай Essentials и положи .jar в plugins"), text);
     }
 
     @Test
@@ -138,7 +140,7 @@ class DependencyDownloadReporterTest {
             });
         DependencyDownloadReporter reporter = new DependencyDownloadReporter(platform, platform);
         reporter.failure(new Object(), new IllegalArgumentException("x"), LogLevel.ERROR);
-        reporter.missing(new Object(), group(), false);
+        reporter.missing(new Object(), group());
         reporter.connected(new Object(), Arrays.asList(new DownloadedDependency("Vault", "1.7.3")));
 
         assertTrue(any(output, "Demo@main 1.4.0"));

@@ -1,6 +1,7 @@
 package org.pnfolder.pnlibrary.api.plugin;
 
 import java.util.ArrayList;
+import org.pnfolder.pnlibrary.api.logging.PnLogger;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -66,6 +67,20 @@ public interface PluginRegistration extends AutoCloseable, MinecraftSupportDecla
         }
         return new ArrayList<ModuleLibrary>(libraries);
     }
+
+    /**
+     * Describes the whole plugin with the same builder a module uses: versions, updates, metrics, diagnostics,
+     * dependencies, libraries and the rest. A module that sets the same thing itself keeps its own value; updates,
+     * metrics, diagnostics, downloads and the remote policy go to the first module only. Call it before the modules.
+     */
+    void setup(@NotNull Consumer<PluginBuilder> configure);
+
+    /**
+     * Logger of the whole plugin: lines read {@code [plugin]} and land in the support report under the plugin.
+     * A module has its own logger in {@link ModuleContext#getLogger()}, which writes {@code [plugin] [module]}.
+     */
+    @NotNull
+    PnLogger getLogger();
 
     /** Registers a logical module identified by {@code id} with no extra setup. */
     @NotNull

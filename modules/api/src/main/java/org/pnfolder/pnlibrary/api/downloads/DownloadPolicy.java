@@ -8,6 +8,11 @@ public enum DownloadPolicy {
     /** By itself, as soon as the plugin registers the file. */
     AUTOMATIC,
 
-    /** The same as {@link #AUTOMATIC}: downloads always start by themselves now; kept for plugins that name it. */
+    /**
+     * The same as {@link #AUTOMATIC}: downloads always start by themselves now.
+     *
+     * @deprecated use {@link #AUTOMATIC}; this name is kept only for plugins built against it and will be removed
+     */
+    @Deprecated
     FORCED
 }
