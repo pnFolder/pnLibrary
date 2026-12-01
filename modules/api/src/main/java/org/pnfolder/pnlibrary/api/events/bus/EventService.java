@@ -1,7 +1,5 @@
 package org.pnfolder.pnlibrary.api.events.bus;
 
-import java.util.concurrent.CompletionStage;
-import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
@@ -36,22 +34,6 @@ public interface EventService extends EventPublisher, AutoCloseable {
      */
     @NotNull
     EventScope scope(@NotNull PluginId pluginId, @NotNull PluginId plugin, @NotNull ModuleId module);
-
-    /**
-     * Dispatches {@code event} on the bus's own background thread ({@link DispatchMode#ASYNC}) and completes with the
-     * same instance once every listener has run. Listeners must not touch the game world; use the overload with an
-     * executor when they need to.
-     */
-    @NotNull
-    <E extends Event> CompletionStage<E> callEventAsync(@NotNull E event);
-
-    /**
-     * Dispatches {@code event} on {@code executor} and completes with the same instance once every listener has run.
-     * Listeners then run on the executor's thread, not the caller's, so pass a platform-appropriate executor (for
-     * example one that hops to the server thread) when listeners touch the game world.
-     */
-    @NotNull
-    <E extends Event> CompletionStage<E> callEventAsync(@NotNull E event, @NotNull Executor executor);
 
     /** Read-only view of listeners, call counters and traces of this bus. */
     @NotNull

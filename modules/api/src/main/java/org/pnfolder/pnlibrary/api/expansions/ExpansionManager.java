@@ -58,6 +58,11 @@ public interface ExpansionManager {
         throw new IllegalStateException("Expansion '" + id + "' is not registered; registered: " + String.join(", ", ids));
     }
 
+    /** Reloads the registered expansion called {@code id}; see {@link Expansion#reload}. Fails when it is not registered or when the reload fails. */
+    default void reload(@NotNull String id) {
+        require(id).reload();
+    }
+
     /** The same expansions as {@link #all}, as a {@link Registry}: found by id, owned by the library. */
     @NotNull
     Registry<Expansion> registry();

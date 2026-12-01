@@ -1016,8 +1016,14 @@ public final class org/pnfolder/pnlibrary/api/events/bus/DispatchMode : java/lan
 	public static fun values ()[Lorg/pnfolder/pnlibrary/api/events/bus/DispatchMode;
 }
 
+public abstract interface annotation class org/pnfolder/pnlibrary/api/events/bus/DispatchOnly : java/lang/annotation/Annotation {
+	public abstract fun value ()[Lorg/pnfolder/pnlibrary/api/events/bus/DispatchMode;
+}
+
 public abstract interface class org/pnfolder/pnlibrary/api/events/bus/EventPublisher {
 	public abstract fun callEvent (Lorg/pnfolder/pnlibrary/api/events/Event;)Lorg/pnfolder/pnlibrary/api/events/Event;
+	public abstract fun callEventAsync (Lorg/pnfolder/pnlibrary/api/events/Event;)Ljava/util/concurrent/CompletionStage;
+	public abstract fun callEventAsync (Lorg/pnfolder/pnlibrary/api/events/Event;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletionStage;
 }
 
 public abstract interface class org/pnfolder/pnlibrary/api/events/bus/EventScope : java/lang/AutoCloseable, org/pnfolder/pnlibrary/api/events/bus/EventPublisher {
@@ -1032,8 +1038,6 @@ public abstract interface class org/pnfolder/pnlibrary/api/events/bus/EventScope
 }
 
 public abstract interface class org/pnfolder/pnlibrary/api/events/bus/EventService : java/lang/AutoCloseable, org/pnfolder/pnlibrary/api/events/bus/EventPublisher {
-	public abstract fun callEventAsync (Lorg/pnfolder/pnlibrary/api/events/Event;)Ljava/util/concurrent/CompletionStage;
-	public abstract fun callEventAsync (Lorg/pnfolder/pnlibrary/api/events/Event;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletionStage;
 	public abstract fun close ()V
 	public abstract fun getInspector ()Lorg/pnfolder/pnlibrary/api/events/inspect/EventInspector;
 	public abstract fun scope (Lorg/pnfolder/pnlibrary/api/plugin/PluginId;)Lorg/pnfolder/pnlibrary/api/events/bus/EventScope;
@@ -1214,6 +1218,8 @@ public abstract class org/pnfolder/pnlibrary/api/expansions/AbstractExpansion : 
 	protected fun onClose ()V
 	protected abstract fun onDisable ()V
 	protected abstract fun onEnable ()V
+	protected fun onReload ()V
+	public final fun reload ()V
 }
 
 public abstract interface class org/pnfolder/pnlibrary/api/expansions/Expansion : java/lang/AutoCloseable {
@@ -1222,6 +1228,7 @@ public abstract interface class org/pnfolder/pnlibrary/api/expansions/Expansion 
 	public abstract fun enable ()V
 	public abstract fun getId ()Ljava/lang/String;
 	public abstract fun getState ()Lorg/pnfolder/pnlibrary/api/expansions/ExpansionState;
+	public fun reload ()V
 }
 
 public abstract interface class org/pnfolder/pnlibrary/api/expansions/ExpansionManager {
@@ -1230,6 +1237,7 @@ public abstract interface class org/pnfolder/pnlibrary/api/expansions/ExpansionM
 	public abstract fun get (Ljava/lang/String;)Lorg/pnfolder/pnlibrary/api/expansions/Expansion;
 	public abstract fun register (Lorg/pnfolder/pnlibrary/api/expansions/Expansion;)Ljava/lang/AutoCloseable;
 	public abstract fun registry ()Lorg/pnfolder/pnlibrary/api/registry/Registry;
+	public fun reload (Ljava/lang/String;)V
 	public fun require (Ljava/lang/String;)Lorg/pnfolder/pnlibrary/api/expansions/Expansion;
 }
 

@@ -89,18 +89,21 @@ public final class EventDispatcher implements EventService {
     @NotNull
     @Override
     public <E extends Event> E callEvent(@NotNull E event) {
+        DispatchRule.check(event, DispatchMode.SYNC);
         return callAs(event, DispatchMode.SYNC);
     }
 
     @NotNull
     @Override
     public <E extends Event> CompletionStage<E> callEventAsync(@NotNull E event) {
+        DispatchRule.check(event, DispatchMode.ASYNC);
         return worker.submit(() -> callAs(event, DispatchMode.ASYNC));
     }
 
     @NotNull
     @Override
     public <E extends Event> CompletionStage<E> callEventAsync(@NotNull E event, @NotNull Executor executor) {
+        DispatchRule.check(event, DispatchMode.ASYNC);
         return CompletableFuture.supplyAsync(() -> callAs(event, DispatchMode.ASYNC), executor);
     }
 

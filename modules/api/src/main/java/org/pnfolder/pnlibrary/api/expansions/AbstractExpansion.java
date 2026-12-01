@@ -40,6 +40,12 @@ public abstract class AbstractExpansion implements Expansion {
     /** Releases everything {@link #onEnable} acquired. Called only for an enabled expansion. */
     protected abstract void onDisable();
 
+    /** Re-reads settings of an enabled expansion; by default it releases and acquires everything again. Override it when a restart is too costly. */
+    protected void onReload() {
+        onDisable();
+        onEnable();
+    }
+
     /** Releases what outlives {@link #onDisable}; called once when the expansion is closed for good, after {@link #onDisable} if it was enabled. */
     protected void onClose() {
     }
@@ -52,6 +58,23 @@ public abstract class AbstractExpansion implements Expansion {
         try {
             onEnable();
             state = ExpansionState.ENABLED;
+        } catch (Throwable error) {
+            state = ExpansionState.FAILED;
+            throw error;
+        }
+    }
+
+    @Override
+    public final synchronized void reload() {
+        if (state == ExpansionState.CLOSED) {
+            return;
+        }
+        if (state != ExpansionState.ENABLED) {
+            enable();
+            return;
+        }
+        try {
+            onReload();
         } catch (Throwable error) {
             state = ExpansionState.FAILED;
             throw error;
