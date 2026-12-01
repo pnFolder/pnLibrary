@@ -246,6 +246,7 @@ public abstract interface class org/pnfolder/pnlibrary/spi/platform/logging/Plat
 	public fun getLogHandler ()Lorg/pnfolder/pnlibrary/spi/platform/logging/PlatformLogSink;
 	public fun log (Ljava/lang/Object;Lorg/pnfolder/pnlibrary/api/logging/LogLevel;Ljava/lang/String;)V
 	public fun log (Ljava/lang/Object;Lorg/pnfolder/pnlibrary/api/logging/LogLevel;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public fun logTagged (Ljava/lang/Object;Lorg/pnfolder/pnlibrary/api/logging/LogLevel;Ljava/lang/String;Ljava/lang/Throwable;)V
 }
 
 public final class org/pnfolder/pnlibrary/spi/platform/logging/PlatformPnLogger : org/pnfolder/pnlibrary/api/logging/PnLogger {

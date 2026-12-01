@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Живое табло переноса на Java: python3 scripts/progress.py [секунды]. Выход: Ctrl+C."""
 import json, os, subprocess, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import finale
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 BASE_COMMIT = "944fc12d"  # последний коммит до переноса: всё ещё на Kotlin
@@ -197,7 +199,8 @@ def mark_changes(prev, kt, prev_java, jv, flashes, now):
 
 
 def main():
-    delay = float(sys.argv[1]) if len(sys.argv) > 1 else 3.0
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    delay = float(args[0]) if args else 3.0
     base = baseline()
     sys.stdout.write("\033[?25l\033[2J")
     prev = None
@@ -207,6 +210,9 @@ def main():
     try:
         while True:
             now = time.time()
+            if "--finale" in sys.argv or sum(v[0] for v in kt.values()) == 0:
+                finale.loop()
+                break
             if now - last_scan >= delay:
                 prev, prev_java = kt, jv
                 kt, jv = scan()
@@ -219,7 +225,7 @@ def main():
     except KeyboardInterrupt:
         pass
     finally:
-        sys.stdout.write("\033[?25h\n")
+        sys.stdout.write("\033[?25h\033[0m\n")
 
 
 if __name__ == "__main__":

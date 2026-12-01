@@ -102,11 +102,18 @@ public final class DownloadService implements AutoCloseable {
     }
 
     /**
-     * Installs the group with this {@code code} now, whatever the automatic switch says: typing the code is the
-     * approval. Returns null when no pending group has the code.
+     * Installs the plugins of the group with this {@code code} that {@code words} choose (none: the required ones),
+     * whatever the automatic switch says: typing the code is the approval. Returns null when no pending group has the
+     * code; the code stays valid until every plugin of the group is dealt with.
      */
+    public @Nullable CompletionStage<List<DownloadSnapshot>> installGroup(@NotNull String code,
+                                                                         @NotNull List<String> words) {
+        return dependencies.install(code, words);
+    }
+
+    /** Installs the required plugins of the group with this {@code code}. */
     public @Nullable CompletionStage<List<DownloadSnapshot>> installGroup(@NotNull String code) {
-        return dependencies.install(code);
+        return installGroup(code, Collections.<String>emptyList());
     }
 
     /** Downloads and publishes one file at once. */

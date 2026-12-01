@@ -121,7 +121,7 @@ public final class ModuleResourceFactory {
             createMetrics(moduleLogger);
             String diagnosticsName = ModuleDiagnosticsName.of(pluginId, moduleId);
             createRegistrations(diagnosticsName);
-            return new ModuleResources(taskScope, eventScope, serviceScope, logging.logger(owner, moduleId.getValue()), configScope,
+            return new ModuleResources(taskScope, eventScope, serviceScope, moduleLogger, configScope,
                     placeholderScope,
                     new CachedComponents(placeholderScope, componentCache, miniText, message -> moduleLogger.warning(message)),
                     new InMemoryCooldowns(), currencyScope, metricsController, errorReporter, diagnosticRegistration,

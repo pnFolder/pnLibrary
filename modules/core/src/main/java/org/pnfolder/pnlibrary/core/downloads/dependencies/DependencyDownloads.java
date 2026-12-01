@@ -7,7 +7,10 @@ import java.net.URI;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletionStage;
 import java.util.function.BooleanSupplier;
 import org.jetbrains.annotations.NotNull;
@@ -15,6 +18,7 @@ import org.jetbrains.annotations.Nullable;
 import org.pnfolder.pnlibrary.api.dependencies.PluginDependency;
 import org.pnfolder.pnlibrary.api.dependencies.external.ExternalArtifact;
 import org.pnfolder.pnlibrary.api.dependencies.external.ExternalPluginDependency;
+import org.pnfolder.pnlibrary.api.downloads.DownloadPolicy;
 import org.pnfolder.pnlibrary.api.downloads.DownloadRegistration;
 import org.pnfolder.pnlibrary.api.downloads.DownloadSnapshot;
 import org.pnfolder.pnlibrary.api.downloads.FileDownload;
@@ -81,31 +85,86 @@ public final class DependencyDownloads {
         Map<String, String> installed = installedPlugins(owner);
         readiness.whenServerReady(() -> confirmDownloaded(owner, installedPlugins(owner)));
         List<ExternalPluginDependency> lacking = requests.missing(dependencies, installed);
-        DependencyDownloadRequest download = requests.create(dependencies, installed);
-        DownloadRegistration registration = null;
-        if (download != null) {
-            registration = registrar.register(owner, download.getRequest(), (declaration, path) -> {
-                ExternalPluginDependency requirement = download.getRequirements().get(declaration.getKey());
-                if (requirement != null) {
-                    jarVerifier.verify(path, requirement);
-                }
-            });
-        }
+        Map<String, DownloadRegistration> registrations = new LinkedHashMap<>();
+        Set<String> automatic = new LinkedHashSet<>();
+        registerFiles(owner, lacking, installed, registrar, registrations, automatic);
         if (!lacking.isEmpty()) {
-            announce(owner, lacking, registration);
+            announce(owner, lacking, registrations, automatic);
         }
-        return registration;
+        DownloadRegistration all = null;
+        for (DownloadRegistration registration : new LinkedHashSet<>(registrations.values())) {
+            all = CompositeDownloadRegistration.combine(all, registration);
+        }
+        return all;
     }
 
-    /** Dependencies still missing, with the code that installs each group. */
+    /**
+     * Every plugin to download on request gets its own registration, so the administrator can choose which; the
+     * plugins the library downloads by itself share one, which keeps their report to a single card.
+     */
+    private void registerFiles(Object owner, List<ExternalPluginDependency> lacking, Map<String, String> installed,
+                               Registrar registrar, Map<String, DownloadRegistration> registrations,
+                               Set<String> automatic) {
+        List<PluginDependency> byItself = new ArrayList<>();
+        for (ExternalPluginDependency dependency : lacking) {
+            if (requests.fileFor(dependency) == null) {
+                continue;
+            }
+            if (dependency.getDownloadPolicy() == DownloadPolicy.MANUAL) {
+                put(registrations, dependency, registerPart(owner, Collections.singletonList(dependency), installed,
+                    registrar));
+            } else {
+                byItself.add(dependency);
+            }
+        }
+        DownloadRegistration shared = registerPart(owner, byItself, installed, registrar);
+        for (PluginDependency dependency : byItself) {
+            put(registrations, dependency.getExternal(), shared);
+            automatic.add(MissingGroup.key(dependency.getExternal().getPlugin()));
+        }
+    }
+
+    private static void put(Map<String, DownloadRegistration> registrations, PluginDependency dependency,
+                            @Nullable DownloadRegistration registration) {
+        if (registration != null) {
+            registrations.put(MissingGroup.key(dependency.getExternal().getPlugin()), registration);
+        }
+    }
+
+    private @Nullable DownloadRegistration registerPart(Object owner, List<PluginDependency> part,
+                                                        Map<String, String> installed, Registrar registrar) {
+        DependencyDownloadRequest download = requests.create(part, installed);
+        if (download == null) {
+            return null;
+        }
+        return registrar.register(owner, download.getRequest(), (declaration, path) -> {
+            ExternalPluginDependency requirement = download.getRequirements().get(declaration.getKey());
+            if (requirement != null) {
+                jarVerifier.verify(path, requirement);
+            }
+        });
+    }
+
+    /** Dependencies still missing, with the code that installs each group; what is on the server already is left out. */
     public @NotNull List<MissingGroup> groups() {
-        return missing.pending();
+        return missing.pending(installedNow());
     }
 
-    /** Installs the group with this code now; null when no pending group has it. */
-    public @Nullable CompletionStage<List<DownloadSnapshot>> install(@NotNull String code) {
-        MissingGroup group = missing.find(code);
-        return group == null ? null : group.install();
+    /**
+     * Installs the plugins of the group with this {@code code} that {@code words} choose, see
+     * {@link DependencySelection}; null when no pending group has the code. The code stays valid for the rest.
+     */
+    public @Nullable CompletionStage<List<DownloadSnapshot>> install(@NotNull String code, @NotNull List<String> words) {
+        MissingGroup group = missing.find(code, installedNow());
+        if (group == null) {
+            return null;
+        }
+        return group.install(DependencySelection.pick(group.getItems(), words));
+    }
+
+    private Map<String, String> installedNow() {
+        Map<String, String> installed = Failures.runCatchingNonFatal(inventory::installedPlugins).getOrNull();
+        return installed == null ? Collections.<String, String>emptyMap() : installed;
     }
 
     /** Remembers the dependency files among {@code declarations} until a restart confirms them. */
@@ -153,15 +212,18 @@ public final class DependencyDownloads {
     }
 
     private void announce(Object owner, List<ExternalPluginDependency> lacking,
-                          @Nullable DownloadRegistration registration) {
+                          Map<String, DownloadRegistration> registrations, Set<String> automatic) {
         List<MissingDependency> items = new ArrayList<>();
-        for (ExternalPluginDependency dependency : lacking) {
-            items.add(describe(dependency));
+        for (boolean required : new boolean[] {true, false}) {
+            for (ExternalPluginDependency dependency : lacking) {
+                if (dependency.getRequired() == required) {
+                    items.add(describe(dependency));
+                }
+            }
         }
-        MissingGroup group = missing.add(ownerName(owner), items, registration);
-        boolean installingNow = registration != null;
+        MissingGroup group = missing.add(ownerName(owner), items, registrations, automatic);
         Failures.runCatchingNonFatal(() -> {
-            reporter.missing(owner, group, installingNow);
+            reporter.missing(owner, group);
             return null;
         }).onFailure(error -> logging.log(owner, LogLevel.ERROR, "Could not report the missing dependencies", error));
     }

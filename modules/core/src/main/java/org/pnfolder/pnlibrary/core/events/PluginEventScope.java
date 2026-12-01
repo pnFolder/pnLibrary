@@ -15,7 +15,9 @@ import org.pnfolder.pnlibrary.core.events.registration.ListenerRegistration;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletionStage;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
@@ -118,6 +120,18 @@ final class PluginEventScope implements EventScope {
     @Override
     public <E extends Event> E callEvent(@NotNull E event) {
         return dispatcher.callEvent(event);
+    }
+
+    @NotNull
+    @Override
+    public <E extends Event> CompletionStage<E> callEventAsync(@NotNull E event) {
+        return dispatcher.callEventAsync(event);
+    }
+
+    @NotNull
+    @Override
+    public <E extends Event> CompletionStage<E> callEventAsync(@NotNull E event, @NotNull Executor executor) {
+        return dispatcher.callEventAsync(event, executor);
     }
 
     @Override

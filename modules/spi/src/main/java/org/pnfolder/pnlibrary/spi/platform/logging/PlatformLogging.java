@@ -32,6 +32,15 @@ public interface PlatformLogging {
         getLogHandler().log(owner, level, message, error);
     }
 
+    /**
+     * Logs a line that already carries its own {@code [plugin@module]} tag, so the platform must not add its own
+     * plugin prefix. Platforms without such a prefix keep the default.
+     */
+    default void logTagged(@NotNull Object owner, @NotNull LogLevel level, @NotNull String message,
+                           @Nullable Throwable error) {
+        log(owner, level, message, error);
+    }
+
     /** Prints {@code message} to the server console at info level. */
     default void console(@NotNull Object owner, @NotNull String message) {
         log(owner, LogLevel.INFO, message);

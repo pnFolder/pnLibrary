@@ -35,7 +35,7 @@ public final class MissingPluginScreens extends MenuScreens {
                 lines.add("  " + link);
             }
             if (!group.isInstallable()) {
-                lines.add("Скачайте по ссылкам и положите в plugins.");
+                lines.add("Скачай по ссылкам, положи .jar в plugins, перезапусти сервер.");
             }
             List<String> lore = Style.lore(lines, Fact.list("Код", group.getCode()), group.isInstallable() ? Style.left("скачать") : "");
             rows.add(new Row(MenuItems.icon(null, group.isInstallable() ? "HOPPER" : "BARRIER", "Нужно для " + group.getOwner(), lore,

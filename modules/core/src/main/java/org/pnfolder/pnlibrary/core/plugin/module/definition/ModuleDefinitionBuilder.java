@@ -44,6 +44,7 @@ public final class ModuleDefinitionBuilder implements PluginBuilder {
     private final List<PluginDependency> dependencies = new ArrayList<>();
     private FileDownloads downloadsRequest;
     private boolean placeholderApiEnabled = true;
+    private boolean placeholderApiSet;
     private final MinecraftSupportRule minecraftRule = new MinecraftSupportRule();
     private final Map<ModuleLibrary, BooleanSupplier> libraries = new LinkedHashMap<>();
     private final List<Consumer<ModuleLibrary.Builder>> libraryDefaults = new ArrayList<>();
@@ -233,6 +234,15 @@ public final class ModuleDefinitionBuilder implements PluginBuilder {
 
     void setPlaceholderApiEnabled(boolean enabled) {
         this.placeholderApiEnabled = enabled;
+        this.placeholderApiSet = true;
+    }
+
+    boolean isPlaceholderApiSet() {
+        return placeholderApiSet;
+    }
+
+    void useMetrics(ModuleMetricsDefinition definition) {
+        this.metrics = definition;
     }
 
     public void setMetadataName(String value) {

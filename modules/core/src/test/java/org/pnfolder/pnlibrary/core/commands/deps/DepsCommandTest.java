@@ -78,13 +78,13 @@ class DepsCommandTest {
     void aGroupWithoutADirectLinkTellsToDownloadByHand() throws URISyntaxException {
         when(downloads.missingGroups()).thenReturn(Arrays.asList(group(false)));
 
-        assertTrue(run().contains("Скачайте по ссылкам"));
+        assertTrue(run().contains("и положи .jar в plugins"));
     }
 
     @Test
     @DisplayName("an unknown code is refused")
     void anUnknownCodeIsRefused() {
-        when(downloads.installGroup("zzz")).thenReturn(null);
+        when(downloads.installGroup("zzz", Collections.<String>emptyList())).thenReturn(null);
 
         assertTrue(run("install", "zzz").contains("Такого кода нет"));
     }

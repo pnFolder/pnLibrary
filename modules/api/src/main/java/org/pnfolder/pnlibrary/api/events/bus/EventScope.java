@@ -17,7 +17,7 @@ import org.pnfolder.pnlibrary.api.plugin.PluginId;
  * <p>Closing the scope removes every listener registered through it.
  */
 @ApiStatus.NonExtendable
-public interface EventScope extends AutoCloseable {
+public interface EventScope extends EventPublisher, AutoCloseable {
     /** Plugin identity that owns every subscription in this scope. */
     @NotNull
     PluginId getPluginId();
@@ -66,10 +66,6 @@ public interface EventScope extends AutoCloseable {
     default <E extends Event> EventListenerBuilder<E> on(@NotNull Class<E> eventType) {
         return new EventListenerBuilder<>(this, eventType);
     }
-
-    /** Invokes every matching listener synchronously and returns the same event instance. */
-    @NotNull
-    <E extends Event> E callEvent(@NotNull E event);
 
     /** Removes every listener registered through this scope. Closing is idempotent. */
     @Override

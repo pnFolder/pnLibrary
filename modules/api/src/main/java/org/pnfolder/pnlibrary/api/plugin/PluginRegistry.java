@@ -2,6 +2,7 @@ package org.pnfolder.pnlibrary.api.plugin;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -21,6 +22,22 @@ public interface PluginRegistry extends AutoCloseable {
     /** Registers {@code owner} or returns its existing registration. */
     @NotNull
     PluginRegistration register(@NotNull Object owner);
+
+    /**
+     * Registers {@code owner} and describes the whole plugin in one call; see {@link PluginRegistration#setup}. When
+     * {@code configure} fails the registration is closed again.
+     */
+    @NotNull
+    default PluginRegistration register(@NotNull Object owner, @NotNull Consumer<PluginBuilder> configure) {
+        PluginRegistration registration = register(owner);
+        try {
+            registration.setup(configure);
+        } catch (RuntimeException failure) {
+            registration.close();
+            throw failure;
+        }
+        return registration;
+    }
 
     /** Returns {@code owner}'s registration, or {@code null} when absent. */
     @Nullable

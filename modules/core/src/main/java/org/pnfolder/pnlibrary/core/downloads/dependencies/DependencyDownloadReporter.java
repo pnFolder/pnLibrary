@@ -72,29 +72,38 @@ public final class DependencyDownloadReporter {
     }
 
     /** Tells the administrator what is missing, where to get it, and how to have it installed. */
-    public void missing(@NotNull Object owner, @NotNull MissingGroup group, boolean installingNow) {
-        String command = root + " deps install " + group.getCode();
+    public void missing(@NotNull Object owner, @NotNull MissingGroup group) {
         List<MissingDependency> needed = new ArrayList<>();
         List<MissingDependency> optional = new ArrayList<>();
         for (MissingDependency item : group.getItems()) {
             (item.getRequired() ? needed : optional).add(item);
         }
+        String prefix = root + " deps install ";
         ConsoleCard.Builder card = ConsoleCard.builder(ConsoleStyle.theme(ChatTone.WARNING), "НЕ ХВАТАЕТ ПЛАГИНОВ")
             .owner("o.o", group.getOwner(), modules.of(owner), ownerVersion(owner), "нужны другие плагины")
             .blank();
         addList(card, "Обязательные", needed);
         addList(card, "Необязательные", optional);
-        card.tree(nextSteps(group, command, installingNow))
+        card.tree(nextSteps(group, prefix))
             .support(PnLibraryIdentity.SUPPORT_URL).blank()
             .status(needed.isEmpty()
                 ? "Без них " + group.getOwner() + " работает, но без части возможностей"
                 : "Без них " + group.getOwner() + " работает не полностью")
             .build()
             .send(line -> logging.console(owner, line));
-        if (!installingNow && group.getInstallable()) {
+        if (group.getInstallable() && !byItselfOnly(group)) {
             logging.log(owner, LogLevel.WARNING, group.getOwner() + ": не хватает " + names(group)
-                + ". Установить: " + command);
+                + ". Установить: " + prefix + group.getCode());
         }
+    }
+
+    private static boolean byItselfOnly(MissingGroup group) {
+        for (MissingDependency item : group.getItems()) {
+            if (group.canInstall(item) && !group.isAutomatic(item)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** Tells that the dependency files are downloaded and the server must be restarted. */
@@ -147,14 +156,10 @@ public final class DependencyDownloadReporter {
         card.tree(tree.build()).blank();
     }
 
-    private ConsoleTree nextSteps(MissingGroup group, String command, boolean installingNow) {
+    private ConsoleTree nextSteps(MissingGroup group, String prefix) {
         ConsoleTree.Builder tree = ConsoleTree.builder("Что сделать");
-        if (installingNow) {
-            tree.child("Скачиваю сам, это займёт несколько секунд; потом перезапустите сервер");
-        } else if (group.getInstallable()) {
-            tree.child("Вставьте в консоль: " + command);
-        } else {
-            tree.child("Скачайте по ссылкам выше и положите в папку plugins");
+        for (String step : DependencyAdvice.steps(group, group.getItems(), prefix)) {
+            tree.child(step);
         }
         return tree.build();
     }

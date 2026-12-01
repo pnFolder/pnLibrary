@@ -24,6 +24,16 @@ public interface Expansion extends AutoCloseable {
     /** Releases resources so that {@link #enable} can start the expansion again. */
     void disable();
 
+    /**
+     * Applies new settings without a stop in between: an enabled expansion stays {@link ExpansionState#ENABLED}, a
+     * disabled or {@link ExpansionState#FAILED} one is started, a closed one is left alone. A failure leaves it
+     * {@link ExpansionState#FAILED} and is rethrown.
+     */
+    default void reload() {
+        disable();
+        enable();
+    }
+
     /** Disables the expansion for good. */
     @Override
     void close();

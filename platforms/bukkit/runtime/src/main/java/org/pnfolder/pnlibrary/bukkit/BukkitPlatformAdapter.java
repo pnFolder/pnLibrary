@@ -170,6 +170,12 @@ final class BukkitPlatformAdapter implements PlatformAdapter {
     }
 
     @Override
+    public void logTagged(@NotNull Object owner, @NotNull LogLevel level, @NotNull String message,
+                          @Nullable Throwable error) {
+        Bukkit.getLogger().log(JulLogObserver.julLevel(level), message, error);
+    }
+
+    @Override
     public void console(@NotNull Object owner, @NotNull String message) {
         Bukkit.getConsoleSender().sendMessage(message);
     }

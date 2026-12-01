@@ -3,6 +3,8 @@ package org.pnfolder.pnlibrary.core.commands.deps;
 import java.util.Objects;
 import java.net.URI;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CompletionStage;
 import net.kyori.adventure.text.format.TextColor;
@@ -17,6 +19,8 @@ import org.pnfolder.pnlibrary.api.downloads.DownloadState;
 import org.pnfolder.pnlibrary.api.runtime.PnLibrary;
 import org.pnfolder.pnlibrary.core.commands.engine.CommandOutput;
 import org.pnfolder.pnlibrary.core.downloads.DownloadService;
+import org.pnfolder.pnlibrary.core.downloads.dependencies.DependencyAdvice;
+import org.pnfolder.pnlibrary.core.downloads.dependencies.DependencySelection;
 import org.pnfolder.pnlibrary.core.downloads.dependencies.MissingDependency;
 import org.pnfolder.pnlibrary.core.downloads.dependencies.MissingGroup;
 import org.pnfolder.pnlibrary.core.lifecycle.RuntimeBridge;
@@ -26,7 +30,10 @@ import org.pnfolder.pnlibrary.core.lifecycle.RuntimeBridge;
  *
  * <pre>
  * /pn deps                     what is missing, with the links, and the code of each group
- * /pn deps install &lt;code&gt;     downloads that group now
+ * /pn deps install &lt;code&gt;                       downloads the required plugins of that group now
+ * /pn deps install &lt;code&gt; optional              the optional ones
+ * /pn deps install &lt;code&gt; all                   all of them
+ * /pn deps install &lt;code&gt; &lt;plugin&gt; ...         only the plugins named
  * </pre>
  *
  * Missing plugins with a direct link are downloaded by themselves; the command is for those that were not, and for a
@@ -51,7 +58,12 @@ public final class DepsCommand {
             root.executes(this::status);
             root.literal("install", install -> install.argument("code", ArgumentType.string(), code -> {
                 code.suggests(context -> codes());
-                code.executes(context -> install(context, context.<String>get("code")));
+                code.executes(context -> install(context, context.<String>get("code"), ""));
+                code.argument("plugins", ArgumentType.greedyString(), plugins -> {
+                    plugins.suggests(context -> choices(context.<String>get("code")));
+                    plugins.executes(context -> install(context, context.<String>get("code"),
+                        context.<String>get("plugins")));
+                });
             }));
         });
     }
@@ -65,6 +77,18 @@ public final class DepsCommand {
             }
         }
         return codes;
+    }
+
+    private List<String> choices(String code) {
+        DownloadService downloads = RuntimeBridge.dependencyDownloads(library);
+        if (downloads != null) {
+            for (MissingGroup group : downloads.missingGroups()) {
+                if (group.getCode().equalsIgnoreCase(code)) {
+                    return DependencySelection.choices(group.getItems());
+                }
+            }
+        }
+        return new ArrayList<String>();
     }
 
     private void say(CommandContext context, String text, TextColor color) {
@@ -88,8 +112,9 @@ public final class DepsCommand {
             for (MissingDependency item : group.getItems()) {
                 item(context, item);
             }
-            say(context, group.getInstallable() ? "  Установить: /pn deps install " + group.getCode()
-                    : "  Скачайте по ссылкам и положите в plugins.", ChatPalette.SOFT);
+            for (String step : DependencyAdvice.steps(group, group.getItems(), "/pn deps install ")) {
+                say(context, "  " + step, ChatPalette.SOFT);
+            }
         }
     }
 
@@ -116,7 +141,7 @@ public final class DepsCommand {
         }
     }
 
-    private void install(final CommandContext context, String code) {
+    private void install(final CommandContext context, String code, String plugins) {
         DownloadService downloads = RuntimeBridge.dependencyDownloads(library);
         if (downloads == null) {
             say(context, UNAVAILABLE, ChatPalette.DANGER);
@@ -124,7 +149,8 @@ public final class DepsCommand {
         }
         CompletionStage<List<DownloadSnapshot>> stage;
         try {
-            stage = downloads.installGroup(code);
+            stage = downloads.installGroup(code, plugins.trim().isEmpty() ? Collections.<String>emptyList()
+                    : Arrays.asList(plugins.trim().split("\\s+")));
         } catch (IllegalArgumentException refused) {
             say(context, refused.getMessage() == null ? "Установить нельзя." : refused.getMessage(), ChatPalette.DANGER);
             return;

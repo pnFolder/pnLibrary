@@ -18,6 +18,7 @@ import org.pnfolder.pnlibrary.api.libraries.ModuleLibrary;
 import org.pnfolder.pnlibrary.api.plugin.ModuleContext;
 import org.pnfolder.pnlibrary.api.plugin.ModuleId;
 import org.pnfolder.pnlibrary.api.plugin.PluginBuilder;
+import org.pnfolder.pnlibrary.api.logging.PnLogger;
 import org.pnfolder.pnlibrary.api.plugin.PluginId;
 import org.pnfolder.pnlibrary.api.plugin.PluginRegistration;
 import org.pnfolder.pnlibrary.api.plugin.control.PluginModule;
@@ -32,6 +33,7 @@ import org.pnfolder.pnlibrary.core.plugin.module.minecraft.MinecraftNoticeCard;
 import org.pnfolder.pnlibrary.core.plugin.module.minecraft.MinecraftGate;
 import org.pnfolder.pnlibrary.core.plugin.module.minecraft.MinecraftSupportRule;
 import org.pnfolder.pnlibrary.core.plugin.module.definition.ModuleDefinitionBuilder;
+import org.pnfolder.pnlibrary.core.plugin.module.definition.ModuleInheritance;
 import org.pnfolder.pnlibrary.core.plugin.module.library.ModuleLibraryLoader;
 import org.pnfolder.pnlibrary.core.plugin.module.ModuleResources;
 
@@ -41,7 +43,8 @@ final class LoadedPlugin implements PluginRegistration {
     private final Object owner;
     private final PluginId nativeId;
     private final Map<ModuleId, LoadedModule> moduleContexts = new LinkedHashMap<>();
-    private final MinecraftSupportRule minecraftRule = new MinecraftSupportRule();
+    private final ModuleDefinitionBuilder pluginSetup = new ModuleDefinitionBuilder();
+    private final MinecraftSupportRule minecraftRule = pluginSetup.getMinecraftRule();
     private final ModuleLibraries libraries;
     private final AtomicBoolean pluginClosed = new AtomicBoolean(false);
     private final CommandFeedbackScope commandFeedback = new CommandFeedbackScope();
@@ -74,6 +77,11 @@ final class LoadedPlugin implements PluginRegistration {
     }
 
     @Override
+    public @NotNull PnLogger getLogger() {
+        return host.logging.logger(owner, "");
+    }
+
+    @Override
     public @NotNull PluginId getId() {
         return nativeId;
     }
@@ -86,6 +94,12 @@ final class LoadedPlugin implements PluginRegistration {
     @Override
     public boolean isClosed() {
         return pluginClosed.get();
+    }
+
+    @Override
+    public void setup(@NotNull Consumer<PluginBuilder> configure) {
+        configure.accept(pluginSetup);
+        loadDeclaredLibraries(libraries, pluginSetup);
     }
 
     @Override
@@ -121,6 +135,7 @@ final class LoadedPlugin implements PluginRegistration {
                 checkOpenFor(id);
                 ModuleDefinitionBuilder definition = new ModuleDefinitionBuilder();
                 configure.accept(definition);
+                ModuleInheritance.fill(definition, pluginSetup, moduleContexts.isEmpty());
                 ProductDescriptor descriptor = host.productResolver.resolve(owner, id, definition);
                 if (descriptor != null && host.productDescriptors.containsKey(descriptor.getId().getValue())) {
                     throw new IllegalArgumentException("Component " + descriptor.getId() + " is already registered");
@@ -176,7 +191,7 @@ final class LoadedPlugin implements PluginRegistration {
             if (notice != null && host.console != null) {
                 notice.send(line -> host.console.console(owner, line));
             }
-            loadDeclaredLibraries(context, definition);
+            loadDeclaredLibraries(context.getLibraries(), definition);
             if (definition.getRemotePolicy() != null) {
                 context.startRemotePolicy(definition.getRemotePolicy());
             }
@@ -188,20 +203,22 @@ final class LoadedPlugin implements PluginRegistration {
         return context;
     }
 
-    /** Loads the libraries the module declared in its builder; an optional one that fails only warns. */
-    private void loadDeclaredLibraries(LoadedModule context, ModuleDefinitionBuilder definition) {
+    /** Loads the libraries a builder declared; an optional one that fails is only reported. */
+    private void loadDeclaredLibraries(ModuleLibraries target, ModuleDefinitionBuilder definition) {
         for (Map.Entry<ModuleLibrary, BooleanSupplier> declared : definition.getLibraries().entrySet()) {
             ModuleLibrary library = declared.getKey();
             if (!declared.getValue().getAsBoolean()) {
                 continue;
             }
             try {
-                context.getLibraries().load(library);
+                target.load(library);
             } catch (IllegalStateException failure) {
                 if (library.isRequired()) {
                     throw failure;
                 }
-                context.getLogger().warning("Optional library " + library.getCoordinates() + " is not loaded: " + failure.getMessage());
+                if (host.console != null) {
+                    host.console.console(owner, "Optional library " + library.getCoordinates() + " is not loaded: " + failure.getMessage());
+                }
             }
         }
     }
