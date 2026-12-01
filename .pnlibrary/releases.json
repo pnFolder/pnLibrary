@@ -3,6 +3,59 @@
   "product": "pnlibrary",
   "releases": [
     {
+      "version": "0.1.0-dev.10",
+      "channel": "dev",
+      "description": "Шина событий: общий EventPublisher (sync, async, executor) в EventService и EventScope, @DispatchOnly; расширения: reload; логгер [плагин@модуль]; настройка плагина при регистрации.",
+      "changelogUrl": "https://github.com/pnFolder/pnLibrary/blob/main/.pnlibrary/changelogs/0.1.0-dev.10.md",
+      "publishedAt": "2026-12-01T16:46:18Z",
+      "api": {
+        "minimum": 3,
+        "maximum": 3
+      },
+      "artifacts": [
+        {
+          "file": "pnLibrary-0.1.0-dev.10-bukkit-java8.jar",
+          "platform": "BUKKIT",
+          "java": {
+            "minimum": 8
+          },
+          "url": "https://github.com/pnFolder/pnLibrary/releases/download/v0.1.0-dev.10/pnLibrary-0.1.0-dev.10-bukkit-java8.jar",
+          "sha256": "4af3869fed51e748181676778ed7add820a90f24084c519f36dd584e125238c7",
+          "size": 5926466
+        },
+        {
+          "file": "pnLibrary-0.1.0-dev.10-bungeecord-java8.jar",
+          "platform": "BUNGEECORD",
+          "java": {
+            "minimum": 8
+          },
+          "url": "https://github.com/pnFolder/pnLibrary/releases/download/v0.1.0-dev.10/pnLibrary-0.1.0-dev.10-bungeecord-java8.jar",
+          "sha256": "ebfb1d6129bc333ed6c4622cd9f4ff28740f723da0bcc7d872a9f3a319eb0767",
+          "size": 5301901
+        },
+        {
+          "file": "pnLibrary-0.1.0-dev.10-velocity-java17.jar",
+          "platform": "VELOCITY",
+          "java": {
+            "minimum": 17
+          },
+          "url": "https://github.com/pnFolder/pnLibrary/releases/download/v0.1.0-dev.10/pnLibrary-0.1.0-dev.10-velocity-java17.jar",
+          "sha256": "0332ba84ca23c7b413709e6201ec23c50ec01f222d6f9386dcd00f147a6d81bb",
+          "size": 5317028
+        },
+        {
+          "file": "pnLibrary-0.1.0-dev.10-universal.jar",
+          "platform": "UNIVERSAL",
+          "java": {
+            "minimum": 8
+          },
+          "url": "https://github.com/pnFolder/pnLibrary/releases/download/v0.1.0-dev.10/pnLibrary-0.1.0-dev.10-universal.jar",
+          "sha256": "8992ca9705b73221c679aee6f18e40be94fc600d1fe07bcbad11df0756fb17c4",
+          "size": 4892409
+        }
+      ]
+    },
+    {
       "version": "0.1.0-dev.9",
       "channel": "dev",
       "description": "Один вызов minecraft { } для версий Minecraft, читаемый ключ модуля плагин@модуль, каналы на Key, плейсхолдеры root/bare, библиотеки модуля через libraries(), карточки консоли.",
