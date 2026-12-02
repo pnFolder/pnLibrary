@@ -3,6 +3,59 @@
   "product": "pnlibrary",
   "releases": [
     {
+      "version": "0.1.0-dev.12",
+      "channel": "dev",
+      "description": "Свои консольные карточки для плагинов: context.getMessages().card(...), режимы STANDARD, SOLID и ALERT, дерево CardTree; у всех карточек черта по ширине шапки, жирные заголовок и статус, перенос длинных строк.",
+      "changelogUrl": "https://github.com/pnFolder/pnLibrary/blob/main/.pnlibrary/changelogs/0.1.0-dev.12.md",
+      "publishedAt": "2026-12-02T22:00:49Z",
+      "api": {
+        "minimum": 3,
+        "maximum": 3
+      },
+      "artifacts": [
+        {
+          "file": "pnLibrary-0.1.0-dev.12-bukkit-java8.jar",
+          "platform": "BUKKIT",
+          "java": {
+            "minimum": 8
+          },
+          "url": "https://github.com/pnFolder/pnLibrary/releases/download/v0.1.0-dev.12/pnLibrary-0.1.0-dev.12-bukkit-java8.jar",
+          "sha256": "e2417b9ed6d560318fdb0c5d3cd6d30806ca5da62de0c7ccf32efe50663c9510",
+          "size": 5957012
+        },
+        {
+          "file": "pnLibrary-0.1.0-dev.12-bungeecord-java8.jar",
+          "platform": "BUNGEECORD",
+          "java": {
+            "minimum": 8
+          },
+          "url": "https://github.com/pnFolder/pnLibrary/releases/download/v0.1.0-dev.12/pnLibrary-0.1.0-dev.12-bungeecord-java8.jar",
+          "sha256": "15dd8a2e4ec4674be83b856cbc2a61c04f1926437e9a27c0824470232e7e6817",
+          "size": 5521964
+        },
+        {
+          "file": "pnLibrary-0.1.0-dev.12-velocity-java17.jar",
+          "platform": "VELOCITY",
+          "java": {
+            "minimum": 17
+          },
+          "url": "https://github.com/pnFolder/pnLibrary/releases/download/v0.1.0-dev.12/pnLibrary-0.1.0-dev.12-velocity-java17.jar",
+          "sha256": "d76cf816aeb71a126bc2dcf4042febd5a10369299ffd31c364d28f06e9d6d8c6",
+          "size": 5347714
+        },
+        {
+          "file": "pnLibrary-0.1.0-dev.12-universal.jar",
+          "platform": "UNIVERSAL",
+          "java": {
+            "minimum": 8
+          },
+          "url": "https://github.com/pnFolder/pnLibrary/releases/download/v0.1.0-dev.12/pnLibrary-0.1.0-dev.12-universal.jar",
+          "sha256": "820e3536fdf4cee651184212487afe74c74b7efc79ad3788f326e96835186af6",
+          "size": 4926499
+        }
+      ]
+    },
+    {
       "version": "0.1.0-dev.11",
       "channel": "dev",
       "description": "Ждущие слушатели событий и PlayerLoginCheckEvent, /pn bus waiting, Kotlin subscribeSuspend; title и bossbar на Bukkit, BungeeCord и Velocity; Maven-публикация spi.",
