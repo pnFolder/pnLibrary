@@ -3,6 +3,59 @@
   "product": "pnlibrary",
   "releases": [
     {
+      "version": "0.1.0-dev.11",
+      "channel": "dev",
+      "description": "Ждущие слушатели событий и PlayerLoginCheckEvent, /pn bus waiting, Kotlin subscribeSuspend; title и bossbar на Bukkit, BungeeCord и Velocity; Maven-публикация spi.",
+      "changelogUrl": "https://github.com/pnFolder/pnLibrary/blob/main/.pnlibrary/changelogs/0.1.0-dev.11.md",
+      "publishedAt": "2026-12-02T10:33:27Z",
+      "api": {
+        "minimum": 3,
+        "maximum": 3
+      },
+      "artifacts": [
+        {
+          "file": "pnLibrary-0.1.0-dev.11-bukkit-java8.jar",
+          "platform": "BUKKIT",
+          "java": {
+            "minimum": 8
+          },
+          "url": "https://github.com/pnFolder/pnLibrary/releases/download/v0.1.0-dev.11/pnLibrary-0.1.0-dev.11-bukkit-java8.jar",
+          "sha256": "a32a017aa0833801d36c22365c8ee61e2035beaffaf8021732fd079903404bb2",
+          "size": 5943359
+        },
+        {
+          "file": "pnLibrary-0.1.0-dev.11-bungeecord-java8.jar",
+          "platform": "BUNGEECORD",
+          "java": {
+            "minimum": 8
+          },
+          "url": "https://github.com/pnFolder/pnLibrary/releases/download/v0.1.0-dev.11/pnLibrary-0.1.0-dev.11-bungeecord-java8.jar",
+          "sha256": "0a7b2ebb1e0735d95173f2f29f0cf8eb38e823e83f2779ec55cb64d25ec2f09c",
+          "size": 5508310
+        },
+        {
+          "file": "pnLibrary-0.1.0-dev.11-velocity-java17.jar",
+          "platform": "VELOCITY",
+          "java": {
+            "minimum": 17
+          },
+          "url": "https://github.com/pnFolder/pnLibrary/releases/download/v0.1.0-dev.11/pnLibrary-0.1.0-dev.11-velocity-java17.jar",
+          "sha256": "1e77ab804552db7638034033136d340cad984c74898579248518a092cd273997",
+          "size": 5334061
+        },
+        {
+          "file": "pnLibrary-0.1.0-dev.11-universal.jar",
+          "platform": "UNIVERSAL",
+          "java": {
+            "minimum": 8
+          },
+          "url": "https://github.com/pnFolder/pnLibrary/releases/download/v0.1.0-dev.11/pnLibrary-0.1.0-dev.11-universal.jar",
+          "sha256": "17c8cac9289f54c0492e0c7c017ddf8f728e3dfdce27d431bdbfe3cef864e88f",
+          "size": 4912844
+        }
+      ]
+    },
+    {
       "version": "0.1.0-dev.10",
       "channel": "dev",
       "description": "Шина событий: общий EventPublisher (sync, async, executor) в EventService и EventScope, @DispatchOnly; расширения: reload; логгер [плагин@модуль]; настройка плагина при регистрации.",
