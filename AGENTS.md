@@ -67,6 +67,9 @@
 ## Журнал (новое сверху)
 Обновляй эту секцию в конце каждой сессии: одна запись, что сделано и что осталось.
 
+### 2026-12-02 (консольные карточки для плагинов)
+- `PluginMessages.card(...)`, `ConsoleCardBuilder`, `CardTree`, `CardColorMode`; `core/logging/ModuleConsoleCard`; `ConsoleStyle.solid/alert`; рамка по ширине заголовка, перенос строк (`console/TextWrap`). Док: `docs/console-cards.md`. В `main` не закоммичено; на живых серверах цвета не проверены.
+
 ### 2026-12-02 (ждущие слушатели событий)
 - `EventScope.subscribeAsync`, `listenAsync`, `@EventHandler` с `CompletionStage` (без таймаута и `denyOnFailure`: пользователь велел сделать как на Velocity) (`core/events/Dispatch`, `Waits`); `PlayerLoginCheckEvent` на Bukkit, Bungee, Velocity; `/pn bus waiting`, кнопка «Сейчас ждут», `EventInspector.waiting()`; Kotlin `subscribeSuspend`. `check apiCheck` и `publishToMavenLocal` прошли. На живых серверах не проверено; pnTest (на dev.6) не обновлялся. По просьбе пользователя вместе с правками для pnAuth уходит в `main` PR и выпускается как `0.1.0-dev.11` (только GitHub, без Maven Central).
 

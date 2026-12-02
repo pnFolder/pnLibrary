@@ -47,6 +47,13 @@ class ConsoleCardTest {
     }
 
     @Test
+    void theBottomRuleIsAsWideAsTheHeader() {
+        List<String> lines = ConsoleCard.builder(ConsoleTheme.plain(), "ПРОВЕРКА МАРШРУТИЗАЦИИ").build().render();
+
+        assertEquals(lines.get(1).length(), lines.get(2).length());
+    }
+
+    @Test
     void mascotOwnsFaceParentheses() {
         List<String> lines = ConsoleCard.builder(ConsoleTheme.plain(), "POLICY")
             .mascot("x.x", "Plugin", "stopped")

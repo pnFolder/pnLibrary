@@ -1399,6 +1399,56 @@ public final class org/pnfolder/pnlibrary/api/libraries/state/LibraryUsage {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class org/pnfolder/pnlibrary/api/logging/CardColorMode : java/lang/Enum {
+	public static final field ALERT Lorg/pnfolder/pnlibrary/api/logging/CardColorMode;
+	public static final field SOLID Lorg/pnfolder/pnlibrary/api/logging/CardColorMode;
+	public static final field STANDARD Lorg/pnfolder/pnlibrary/api/logging/CardColorMode;
+	public static fun valueOf (Ljava/lang/String;)Lorg/pnfolder/pnlibrary/api/logging/CardColorMode;
+	public static fun values ()[Lorg/pnfolder/pnlibrary/api/logging/CardColorMode;
+}
+
+public final class org/pnfolder/pnlibrary/api/logging/CardTree {
+	public fun child (Ljava/lang/String;)Lorg/pnfolder/pnlibrary/api/logging/CardTree;
+	public fun child (Lorg/pnfolder/pnlibrary/api/logging/CardTree;)Lorg/pnfolder/pnlibrary/api/logging/CardTree;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getChildren ()Ljava/util/List;
+	public fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun leaves ([Ljava/lang/String;)Lorg/pnfolder/pnlibrary/api/logging/CardTree;
+	public static fun of (Ljava/lang/String;)Lorg/pnfolder/pnlibrary/api/logging/CardTree;
+	public static fun of (Ljava/lang/String;[Lorg/pnfolder/pnlibrary/api/logging/CardTree;)Lorg/pnfolder/pnlibrary/api/logging/CardTree;
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class org/pnfolder/pnlibrary/api/logging/ConsoleCardBuilder {
+	public fun alert ()Lorg/pnfolder/pnlibrary/api/logging/ConsoleCardBuilder;
+	public abstract fun blank ()Lorg/pnfolder/pnlibrary/api/logging/ConsoleCardBuilder;
+	public abstract fun color (Lnet/kyori/adventure/text/format/TextColor;)Lorg/pnfolder/pnlibrary/api/logging/ConsoleCardBuilder;
+	public abstract fun detail (Ljava/lang/String;Ljava/lang/Object;)Lorg/pnfolder/pnlibrary/api/logging/ConsoleCardBuilder;
+	public fun details (Ljava/util/Map;)Lorg/pnfolder/pnlibrary/api/logging/ConsoleCardBuilder;
+	public abstract fun divider (Ljava/lang/String;)Lorg/pnfolder/pnlibrary/api/logging/ConsoleCardBuilder;
+	public abstract fun item (Ljava/lang/String;)Lorg/pnfolder/pnlibrary/api/logging/ConsoleCardBuilder;
+	public fun items (Ljava/lang/Iterable;)Lorg/pnfolder/pnlibrary/api/logging/ConsoleCardBuilder;
+	public abstract fun line (Ljava/lang/String;)Lorg/pnfolder/pnlibrary/api/logging/ConsoleCardBuilder;
+	public abstract fun line (Lnet/kyori/adventure/text/Component;)Lorg/pnfolder/pnlibrary/api/logging/ConsoleCardBuilder;
+	public fun mascot (Ljava/lang/String;Ljava/lang/String;)Lorg/pnfolder/pnlibrary/api/logging/ConsoleCardBuilder;
+	public abstract fun mascot (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lorg/pnfolder/pnlibrary/api/logging/ConsoleCardBuilder;
+	public abstract fun owner (Ljava/lang/String;Ljava/lang/String;)Lorg/pnfolder/pnlibrary/api/logging/ConsoleCardBuilder;
+	public abstract fun owner (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lorg/pnfolder/pnlibrary/api/logging/ConsoleCardBuilder;
+	public abstract fun record (Lorg/pnfolder/pnlibrary/api/logging/LogLevel;Ljava/lang/String;)Lorg/pnfolder/pnlibrary/api/logging/ConsoleCardBuilder;
+	public abstract fun render ()Ljava/util/List;
+	public abstract fun section (Ljava/lang/String;)Lorg/pnfolder/pnlibrary/api/logging/ConsoleCardBuilder;
+	public fun section (Ljava/lang/String;Ljava/lang/Iterable;)Lorg/pnfolder/pnlibrary/api/logging/ConsoleCardBuilder;
+	public abstract fun send ()V
+	public fun show ()V
+	public fun solid ()Lorg/pnfolder/pnlibrary/api/logging/ConsoleCardBuilder;
+	public abstract fun status (Ljava/lang/String;)Lorg/pnfolder/pnlibrary/api/logging/ConsoleCardBuilder;
+	public abstract fun style (Lorg/pnfolder/pnlibrary/api/logging/CardColorMode;)Lorg/pnfolder/pnlibrary/api/logging/ConsoleCardBuilder;
+	public abstract fun support ()Lorg/pnfolder/pnlibrary/api/logging/ConsoleCardBuilder;
+	public abstract fun support (Ljava/lang/String;)Lorg/pnfolder/pnlibrary/api/logging/ConsoleCardBuilder;
+	public abstract fun tree (Lorg/pnfolder/pnlibrary/api/logging/CardTree;)Lorg/pnfolder/pnlibrary/api/logging/ConsoleCardBuilder;
+}
+
 public final class org/pnfolder/pnlibrary/api/logging/LogLevel : java/lang/Enum {
 	public static final field CRITICAL Lorg/pnfolder/pnlibrary/api/logging/LogLevel;
 	public static final field DEBUG Lorg/pnfolder/pnlibrary/api/logging/LogLevel;
@@ -1413,6 +1463,7 @@ public final class org/pnfolder/pnlibrary/api/logging/LogLevel : java/lang/Enum 
 public abstract interface class org/pnfolder/pnlibrary/api/logging/LoggingService {
 	public abstract fun box (Ljava/lang/Object;Ljava/lang/String;)Lorg/pnfolder/pnlibrary/api/logging/MessageBox;
 	public fun box (Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;)Lorg/pnfolder/pnlibrary/api/logging/MessageBox;
+	public fun card (Ljava/lang/Object;Lorg/pnfolder/pnlibrary/api/plugin/metadata/PluginMetadata;Lorg/pnfolder/pnlibrary/api/chat/style/ChatTone;Ljava/lang/String;)Lorg/pnfolder/pnlibrary/api/logging/ConsoleCardBuilder;
 	public abstract fun logger (Ljava/lang/Object;Ljava/lang/String;)Lorg/pnfolder/pnlibrary/api/logging/PnLogger;
 	public abstract fun shutdownBox (Ljava/lang/Object;Ljava/lang/String;)Lorg/pnfolder/pnlibrary/api/logging/MessageBox;
 	public fun shutdownBox (Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;)Lorg/pnfolder/pnlibrary/api/logging/MessageBox;
@@ -2288,6 +2339,8 @@ public abstract interface class org/pnfolder/pnlibrary/api/plugin/lifecycle/Plug
 
 public abstract interface class org/pnfolder/pnlibrary/api/plugin/metadata/PluginMessages {
 	public abstract fun box (Ljava/lang/String;)Lorg/pnfolder/pnlibrary/api/logging/MessageBox;
+	public fun card (Ljava/lang/String;)Lorg/pnfolder/pnlibrary/api/logging/ConsoleCardBuilder;
+	public fun card (Lorg/pnfolder/pnlibrary/api/chat/style/ChatTone;Ljava/lang/String;)Lorg/pnfolder/pnlibrary/api/logging/ConsoleCardBuilder;
 }
 
 public final class org/pnfolder/pnlibrary/api/plugin/metadata/PluginMetadata {
