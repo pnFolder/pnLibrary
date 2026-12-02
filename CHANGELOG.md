@@ -19,6 +19,13 @@
   - `Delivery` переписан в один класс-отчёт: `status` (`DELIVERED`, `PARTIAL`, `UNSUPPORTED`, `FAILED`), `receipts` (ответ каждого получателя: имя, исход, причина сбоя), `delivered`, `failures`, `failure`, `orThrow()`. Фабрики `Delivery.delivered()`, `unsupported()`, `failed(cause)`, `of(accepted)`, `combine(...)`, `to(audience, operation)`. Вместо прежних `Delivered`/`Unsupported`/`Failed`. `Delivery.to(audience, it -> it.sendMessage(...))` работает для любой аудитории Adventure: одного получателя или группы (каждый получает операцию, даже если другой упал; пустая группа это `UNSUPPORTED`; частичный успех теперь `PARTIAL`, а не потерян).
   - Звук и заголовок больше не возвращают `Delivery`; он остался у эффектов, частиц и команд. `LibraryAudience.dynamic` заменён функцией `dynamicAudience`.
 - Чат: подпапка `api.chat.style` убрана. `ChatPalette` лежит в `api.chat`, `ChatTone`, `ChatNotice` и `ConfirmChoice` собраны в один файл `ChatMessages.kt`. Меняется только путь импорта: `api.chat.style.ChatPalette` стал `api.chat.ChatPalette`, то же для `ChatTone` и `color`. В `ChatKit` кнопки команд (`button`, `option`) используют один общий код.
+### Ждущие слушатели событий
+
+- Слушатель может вернуть `CompletionStage` (`listenAsync`, `@EventHandler`), событие дождётся его без занятого потока. Настроек нет, как на Velocity.
+- `PlayerLoginCheckEvent`: проверка входа на Bukkit, BungeeCord и Velocity.
+- `/pn bus waiting`, кнопка «Сейчас ждут», `EventInspector.waiting()`.
+- Kotlin: `subscribeSuspend`, `ignoreDenied` у `subscribe`.
+
 ### Сценарии в одной папке
 - Отчёт `/pn debug`: папки модулей читаются как `plugins/pnclans/modules/war/` вместо `m-pnclans-war-<хеш>`. `/pn debug pnClans` теперь включает и модули плагина (раньше их записи не попадали в отчёт по имени плагина).
 - Отчёт `/pn debug`: логи, журнал наблюдений и конфигурации входят всегда. Флаги состава убраны совсем (`--full`, `--logs`, `--config`), остался только `--local`; со старыми флагами команда ответит «Неизвестные аргументы». В `manifest.json` вместо `diagnosticsMode` поля `logs` и `configs`.

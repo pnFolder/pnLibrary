@@ -1,8 +1,17 @@
 plugins {
     `java-library`
+    `maven-publish`
 }
 
 base { archivesName = "${rootProject.property("pnlibrary.name")}-spi" }
+
+publishing {
+    publications {
+        create<MavenPublication>("mavenJava") {
+            from(components["java"])
+        }
+    }
+}
 
 dependencies {
     api(project(":modules:api"))

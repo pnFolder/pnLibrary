@@ -66,6 +66,7 @@ final class BungeePlatformAdapter extends ProxyPlatformAdapter {
         this.pnLogger = pnLogger;
         this.nativeMetricsFactory = new BungeeMetricsFactory(pnLogger);
         this.nativeAudienceAdapter = new BungeeAudienceAdapter(plugin);
+        org.pnfolder.pnlibrary.bungee.network.BungeeAdventureTransport.configure(plugin);
         this.nativeCommandAdapter = new BungeeCommandAdapter(nativeAudienceAdapter);
         this.nativeTaskAdapter = new BungeeTaskAdapter(plugin);
         this.nativeLogHandler = logObserver.logHandler(this::loggerFor);
@@ -215,5 +216,10 @@ final class BungeePlatformAdapter extends ProxyPlatformAdapter {
             return;
         }
         plugin.getProxy().getScheduler().runAsync(plugin, task);
+    }    @Override
+    public void close() {
+        try { super.close(); }
+        finally { org.pnfolder.pnlibrary.bungee.network.BungeeAdventureTransport.close(); }
     }
+
 }

@@ -6,6 +6,7 @@ import org.pnfolder.pnlibrary.api.events.Event;
 import org.pnfolder.pnlibrary.api.events.inspect.EventInfo;
 import org.pnfolder.pnlibrary.api.events.inspect.EventInspector;
 import org.pnfolder.pnlibrary.api.events.inspect.ListenerInfo;
+import org.pnfolder.pnlibrary.api.events.inspect.WaitingListener;
 import org.pnfolder.pnlibrary.api.events.inspect.history.EventDay;
 import org.pnfolder.pnlibrary.api.events.inspect.history.EventHour;
 import org.pnfolder.pnlibrary.api.events.inspect.trace.EventTrace;
@@ -43,6 +44,7 @@ final class EventInspection implements EventInspector {
     private final EventHistory history;
     private final ManagedWorker worker;
     private final EventTracer tracer;
+    private final Waits waits;
 
     EventInspection(
             CopyOnWriteArrayList<ListenerSubscription> subscriptions,
@@ -50,7 +52,9 @@ final class EventInspection implements EventInspector {
             EventCounters counters,
             @Nullable EventHistory history,
             ManagedWorker worker,
-            EventTracer tracer) {
+            EventTracer tracer,
+            Waits waits) {
+        this.waits = waits;
         this.subscriptions = subscriptions;
         this.handlers = handlers;
         this.counters = counters;
@@ -149,6 +153,12 @@ final class EventInspection implements EventInspector {
     @Override
     public List<EventHour> hourly(@Nullable String eventType) {
         return history == null ? Collections.emptyList() : history.hourly(eventType);
+    }
+
+    @NotNull
+    @Override
+    public List<WaitingListener> waiting() {
+        return waits.snapshot();
     }
 
     @Override

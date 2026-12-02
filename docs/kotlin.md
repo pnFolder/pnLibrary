@@ -64,3 +64,7 @@ val kit = library.cooldowns.define("kit") {
 ## Для разработчиков библиотеки
 
 Модуль `modules/kotlin`, пакет `org.pnfolder.pnlibrary.kotlin`, один файл на область (`Services.kt`, `Events.kt`, `Codecs.kt`). Режим `explicitApi`, цель JVM 8. Правила те же: ничего, что нельзя сделать из Java, кроме удобства. Бинарная совместимость: `modules/kotlin/api/kotlin.api` (`apiDump`, затем `apiCheck`). Новые расширения добавлять только там, где Kotlin действительно неудобен, чтобы не плодить второй API.
+
+## События
+
+`events.subscribe<E>(priority, ignoreDenied) { }` и `events.subscribeSuspend<E> { }` (событие ждёт корутину). Подробности: [events.md](events.md).

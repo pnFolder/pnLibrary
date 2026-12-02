@@ -274,5 +274,12 @@ final class BukkitOnlinePlayer implements OnlinePlayer {
         } catch (ReflectiveOperationException | RuntimeException error) {
             return null;
         }
-    }
+    }    @NotNull
+    public net.kyori.adventure.audience.Audience audience() { return audiences.audience(player); }
+
+    @Override public void clearTitle() { audience().clearTitle(); }
+    @Override public void resetTitle() { audience().resetTitle(); }
+    @Override public void showBossBar(@NotNull net.kyori.adventure.bossbar.BossBar bar) { audience().showBossBar(bar); }
+    @Override public void hideBossBar(@NotNull net.kyori.adventure.bossbar.BossBar bar) { audience().hideBossBar(bar); }
+
 }

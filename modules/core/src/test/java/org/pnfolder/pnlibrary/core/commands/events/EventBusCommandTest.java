@@ -75,6 +75,22 @@ class EventBusCommandTest {
     }
 
     @Test
+    @DisplayName("waiting names the listener an event waits for")
+    void waitingNamesTheListenerAnEventWaitsFor() throws Exception {
+        assertTrue(joined(run("waiting")).contains("никого не ждут"));
+        java.util.concurrent.CompletableFuture<Void> loading = new java.util.concurrent.CompletableFuture<>();
+        events.scope(PluginId.of("shop")).on(PingEvent.class).listenAsync(event -> loading);
+        java.util.concurrent.CompletionStage<PingEvent> call = events.callEventAsync(new PingEvent());
+        while (events.getInspector().waiting().isEmpty()) {
+            Thread.sleep(5);
+        }
+        String text = joined(run("waiting"));
+        assertTrue(text.contains("shop") && text.contains("Ping"), text);
+        loading.complete(null);
+        call.toCompletableFuture().get(5, java.util.concurrent.TimeUnit.SECONDS);
+    }
+
+    @Test
     @DisplayName("slow names a listener that ran and says so when none did")
     void slowNamesAListenerThatRanAndSaysSoWhenNoneDid() {
         boolean none = false;

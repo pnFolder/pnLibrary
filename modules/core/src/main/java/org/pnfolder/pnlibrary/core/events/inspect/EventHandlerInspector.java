@@ -1,6 +1,7 @@
 package org.pnfolder.pnlibrary.core.events.inspect;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.pnfolder.pnlibrary.api.events.Event;
 import org.pnfolder.pnlibrary.api.events.listener.EventHandler;
 import org.pnfolder.pnlibrary.api.events.listener.Listener;
@@ -14,6 +15,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletionStage;
 
 /**
  * Discovers and validates annotation-based event handlers.
@@ -80,7 +82,8 @@ public final class EventHandlerInspector {
         require(method.getParameterTypes().length == 1, "@EventHandler method must have exactly one parameter: ", method);
         require(Event.class.isAssignableFrom(method.getParameterTypes()[0]),
                 "@EventHandler parameter must implement Event: ", method);
-        require(method.getReturnType() == Void.TYPE, "@EventHandler method must return void: ", method);
+        require(method.getReturnType() == Void.TYPE || CompletionStage.class.isAssignableFrom(method.getReturnType()),
+                "@EventHandler method must return void or CompletionStage: ", method);
     }
 
     private static void require(boolean condition, String message, Method method) {
@@ -133,10 +136,16 @@ public final class EventHandlerInspector {
             return eventType;
         }
 
+        /** Whether the method returns a {@code CompletionStage} the event has to wait for. */
+        public boolean isWaiting() {
+            return method.getReturnType() != Void.TYPE;
+        }
+
         /** Invokes the handler and exposes the listener's original exception. */
-        public void invoke(@NotNull Listener listener, @NotNull Event event) {
+        @Nullable
+        public Object invoke(@NotNull Listener listener, @NotNull Event event) {
             try {
-                method.invoke(listener, event);
+                return method.invoke(listener, event);
             } catch (InvocationTargetException error) {
                 throw Handler.<RuntimeException>sneaky(error.getTargetException());
             } catch (IllegalAccessException error) {

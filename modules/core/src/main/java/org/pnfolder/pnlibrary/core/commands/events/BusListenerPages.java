@@ -22,6 +22,7 @@ import org.pnfolder.pnlibrary.api.commands.CommandContext;
 import org.pnfolder.pnlibrary.api.events.inspect.EventInfo;
 import org.pnfolder.pnlibrary.api.events.inspect.EventInspector;
 import org.pnfolder.pnlibrary.api.events.inspect.ListenerInfo;
+import org.pnfolder.pnlibrary.api.events.inspect.WaitingListener;
 import org.pnfolder.pnlibrary.api.events.inspect.history.EventHour;
 import org.pnfolder.pnlibrary.api.runtime.PnLibrary;
 import org.pnfolder.pnlibrary.common.time.DisplayZone;
@@ -99,6 +100,27 @@ final class BusListenerPages {
             }
         });
         listenerPage(context, requestedPage, failed, "Слушатели с ошибками", "Ошибок не было.", ROOT + " errors");
+    }
+
+    void waiting(CommandContext context, int requestedPage) {
+        ChatKit kit = CommandOutput.kit(context);
+        List<WaitingListener> all = bus().waiting();
+        int pages = ChatPager.pageCount(all.size(), PAGE_SIZE);
+        int page = ChatPager.clamp(requestedPage, pages);
+        List<Component> lines = new ArrayList<Component>();
+        lines.add(kit.blank());
+        lines.add(kit.header("События ждут", kit.text(String.valueOf(all.size()), ChatPalette.LABEL)));
+        lines.add(kit.blank());
+        if (all.isEmpty()) {
+            lines.add(kit.note("Сейчас никого не ждут."));
+        }
+        for (WaitingListener wait : ChatPager.slice(all, page, PAGE_SIZE)) {
+            lines.add(kit.text("   ").append(kit.text(BusChat.ownerLabel(wait.getListener()), ChatPalette.ACCENT)).append(kit.dot())
+                    .append(kit.text(wait.getEventName(), ChatPalette.TEXT))
+                    .append(kit.text("  ждём " + CoreFormatting.nanosText(wait.getWaited().toNanos()), ChatPalette.LABEL)));
+        }
+        closePage(kit, lines, ROOT + " waiting", page, pages);
+        CommandOutput.send(context, lines);
     }
 
     void topCalls(CommandContext context) {

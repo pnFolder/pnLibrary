@@ -7,6 +7,7 @@ import org.pnfolder.pnlibrary.api.events.EventDescription;
 import org.pnfolder.pnlibrary.api.events.inspect.EventInfo;
 import org.pnfolder.pnlibrary.api.events.inspect.EventInspector;
 import org.pnfolder.pnlibrary.api.events.inspect.ListenerInfo;
+import org.pnfolder.pnlibrary.api.events.inspect.WaitingListener;
 import org.pnfolder.pnlibrary.api.events.inspect.history.EventDay;
 import org.pnfolder.pnlibrary.api.events.inspect.trace.EventTrace;
 import org.pnfolder.pnlibrary.api.runtime.PnLibrary;
@@ -32,6 +33,10 @@ final class LocalEventData {
 
     List<ListenerInfo> listeners() {
         return bus().listeners();
+    }
+
+    List<WaitingListener> waiting() {
+        return bus().waiting();
     }
 
     List<EventDay> history(String eventType) {

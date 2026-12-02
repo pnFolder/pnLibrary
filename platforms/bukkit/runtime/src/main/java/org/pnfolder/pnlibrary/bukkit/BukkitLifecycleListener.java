@@ -3,17 +3,20 @@ package org.pnfolder.pnlibrary.bukkit;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.server.PluginDisableEvent;
@@ -31,6 +34,7 @@ import org.pnfolder.pnlibrary.bukkit.audience.JoinNoticeDelivery;
 import org.pnfolder.pnlibrary.bukkit.updates.UpdateReminders;
 import org.pnfolder.pnlibrary.common.lang.Attempt;
 import org.pnfolder.pnlibrary.common.lang.Failures;
+import org.pnfolder.pnlibrary.core.events.player.LoginCheck;
 import org.pnfolder.pnlibrary.core.events.player.PlayerLifecyclePublisher;
 import org.pnfolder.pnlibrary.core.lifecycle.RuntimeBridge;
 
@@ -104,6 +108,21 @@ final class BukkitLifecycleListener implements Listener, AutoCloseable {
         PnLibrary active = library;
         if (active != null) {
             PlayerLifecyclePublisher.joined(active, event.getPlayer().getUniqueId(), event.getPlayer().getName());
+        }
+    }
+
+    /** Runs the portable login check; Bukkit calls this off the main thread, so waiting here holds only this login. */
+    @EventHandler(priority = EventPriority.HIGH)
+    public void checkLogin(AsyncPlayerPreLoginEvent event) {
+        PnLibrary active = library;
+        if (active == null || event.getLoginResult() != AsyncPlayerPreLoginEvent.Result.ALLOWED) {
+            return;
+        }
+        CompletableFuture<Component> check = LoginCheck.start(active, event.getUniqueId(), event.getName());
+        Component refusal = check == null ? null : check.join();
+        if (refusal != null) {
+            event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER,
+                LegacyComponentSerializer.legacySection().serialize(refusal));
         }
     }
 

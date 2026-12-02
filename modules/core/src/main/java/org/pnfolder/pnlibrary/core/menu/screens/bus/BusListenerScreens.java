@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Set;
 import org.jetbrains.annotations.NotNull;
 import org.pnfolder.pnlibrary.api.events.inspect.ListenerInfo;
+import org.pnfolder.pnlibrary.api.events.inspect.WaitingListener;
 import org.pnfolder.pnlibrary.core.menu.ItemSpec;
 import org.pnfolder.pnlibrary.core.menu.MenuRoutes;
 import org.pnfolder.pnlibrary.core.menu.MenuScreens;
@@ -59,12 +60,30 @@ final class BusListenerScreens extends MenuScreens {
         if (info.getIgnoreDenied()) {
             parameters.add(new Fact("Особенность", "работает даже после отказа"));
         }
+        if (info.isWaiting()) {
+            parameters.add(new Fact("Ожидание", "событие ждёт ответа"));
+        }
         String source = info.getSource();
         parameters.add(new Fact("Откуда", source.length() > MenuConstants.MESSAGE_PREVIEW
             ? source.substring(0, MenuConstants.MESSAGE_PREVIEW) : source));
         return MenuItems.icon(null, "COMPARATOR", owner,
             Style.lore(Collections.emptyList(), parameters, Style.left("открыть событие")), "REDSTONE_COMPARATOR",
             info.getFailures() > 0 ? Tone.DANGER : Tone.NORMAL);
+    }
+
+    void waiting(MenuViewer player, int page) {
+        List<Row> rows = new ArrayList<>();
+        for (WaitingListener wait : data().waitingListeners()) {
+            ListenerInfo info = wait.getListener();
+            String owner = info.getModule() == null ? String.valueOf(info.getPlugin()) : info.getPlugin() + "/" + info.getModule();
+            List<Fact> parameters = Fact.list("Событие", wait.getEventName(),
+                "Ждём", CoreFormatting.nanosText(wait.getWaited().toNanos()));
+            rows.add(new Row(MenuItems.icon(null, "CLOCK", owner,
+                Style.lore(Collections.emptyList(), parameters, Style.left("открыть событие")), "WATCH", Tone.NORMAL),
+                go(who -> routes.busEvent(who, info.getEventType(), v -> waiting(v, page)))));
+        }
+        list(player, "Сейчас ждут", rows, page, MenuConstants.PAGE_SIZE, (who, to) -> waiting(who, to), routes::busHome,
+            "Сейчас никого не ждут");
     }
 
     void plugins(MenuViewer player, int page) {

@@ -15,6 +15,7 @@ import org.pnfolder.pnlibrary.api.config.ConfigEditResult;
 import org.pnfolder.pnlibrary.api.config.ConfigSetting;
 import org.pnfolder.pnlibrary.api.events.inspect.EventInfo;
 import org.pnfolder.pnlibrary.api.events.inspect.ListenerInfo;
+import org.pnfolder.pnlibrary.api.events.inspect.WaitingListener;
 import org.pnfolder.pnlibrary.api.events.inspect.history.EventDay;
 import org.pnfolder.pnlibrary.api.events.inspect.trace.EventTrace;
 import org.pnfolder.pnlibrary.api.placeholders.info.PlaceholderInfo;
@@ -173,6 +174,9 @@ public interface MenuData {
     @NotNull List<EventInfo> events();
 
     @NotNull List<ListenerInfo> listeners();
+
+    /** The listeners events wait for right now. */
+    @NotNull List<WaitingListener> waitingListeners();
 
     @NotNull List<EventDay> eventHistory(@Nullable String eventType);
 

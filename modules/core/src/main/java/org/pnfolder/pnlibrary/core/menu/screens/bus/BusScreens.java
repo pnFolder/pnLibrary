@@ -101,6 +101,8 @@ public final class BusScreens extends MenuScreens {
             go(who -> routes.busTraces(who, null, 0)));
         builder.button(34, MenuItems.section(Icons.HISTORY, "BOOK", "История по дням",
             "Сколько раз вызывали события каждый день."), go(who -> routes.busDays(who, null, 0)));
+        builder.button(40, MenuItems.section(Icons.CLOCK, "CLOCK", "Сейчас ждут",
+            "Каких слушателей события ждут в эту минуту."), go(who -> listenerScreens.waiting(who, 0)));
         builder.button(38, MenuItems.icon(Icons.BACKUPS, "CHEST", "Выгрузить в файл", Style.lore(
             Collections.singletonList("Записать счётчики в CSV рядом с историей."), Collections.emptyList(),
             Style.left("выгрузить"))), go(this::export));

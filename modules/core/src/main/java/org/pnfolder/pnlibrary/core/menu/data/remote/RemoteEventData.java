@@ -7,6 +7,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.pnfolder.pnlibrary.api.events.inspect.EventInfo;
 import org.pnfolder.pnlibrary.api.events.inspect.ListenerInfo;
+import org.pnfolder.pnlibrary.api.events.inspect.WaitingListener;
 import org.pnfolder.pnlibrary.api.events.inspect.history.EventDay;
 import org.pnfolder.pnlibrary.api.events.inspect.trace.EventTrace;
 import org.pnfolder.pnlibrary.core.link.remote.DataClient;
@@ -26,6 +27,11 @@ abstract class RemoteEventData extends RemoteCalls {
     @Override
     public @NotNull List<ListenerInfo> listeners() {
         return ask(MenuCalls.LISTENERS, MenuWire.listOf(ListenerInfo.class));
+    }
+
+    @Override
+    public @NotNull List<WaitingListener> waitingListeners() {
+        return ask(MenuCalls.WAITING_LISTENERS, MenuWire.listOf(WaitingListener.class));
     }
 
     @Override

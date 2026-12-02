@@ -29,10 +29,21 @@ public final class BungeeNetworkPlayer implements NetworkPlayer {
     private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacySection();
 
     private final ProxiedPlayer player;
+    private final net.kyori.adventure.audience.Audience delegate;
 
     /** Wraps the native {@code player}. */
     public BungeeNetworkPlayer(@NotNull ProxiedPlayer player) {
+        this(player, null);
+    }
+
+    BungeeNetworkPlayer(ProxiedPlayer player, net.kyori.adventure.audience.Audience delegate) {
         this.player = Objects.requireNonNull(player, "player");
+        this.delegate = delegate;
+    }
+
+    @NotNull
+    public net.kyori.adventure.audience.Audience audience() {
+        return delegate != null ? delegate : BungeeAdventureTransport.audience(player);
     }
 
     /** Wraps the native {@code player} as a portable network player. */
@@ -117,4 +128,10 @@ public final class BungeeNetworkPlayer implements NetworkPlayer {
     public void disconnect(@NotNull Component reason) {
         player.disconnect(TextComponent.fromLegacyText(LEGACY.serialize(reason)));
     }
+    @Override public void clearTitle() { audience().clearTitle(); }
+    @Override public void resetTitle() { audience().resetTitle(); }
+    @Override public void showBossBar(@NotNull net.kyori.adventure.bossbar.BossBar bar) { audience().showBossBar(bar); }
+    @Override public void hideBossBar(@NotNull net.kyori.adventure.bossbar.BossBar bar) { audience().hideBossBar(bar); }
+    @Override public void showTitle(@NotNull net.kyori.adventure.title.Title title) { audience().showTitle(title); }
+
 }

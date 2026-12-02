@@ -8,11 +8,9 @@ import org.pnfolder.pnlibrary.api.events.bus.DispatchMode;
 import org.pnfolder.pnlibrary.api.events.bus.EventScope;
 import org.pnfolder.pnlibrary.api.events.bus.EventService;
 import org.pnfolder.pnlibrary.api.events.inspect.EventInspector;
-import org.pnfolder.pnlibrary.api.events.inspect.trace.EventTrace;
 import org.pnfolder.pnlibrary.api.plugin.ModuleId;
 import org.pnfolder.pnlibrary.api.plugin.PluginId;
 import org.pnfolder.pnlibrary.common.concurrent.ManagedWorker;
-import org.pnfolder.pnlibrary.common.lang.Failures;
 import org.pnfolder.pnlibrary.core.events.inspect.EventCounters;
 import org.pnfolder.pnlibrary.core.events.inspect.history.EventHistory;
 import org.pnfolder.pnlibrary.core.events.inspect.trace.EventTracer;
@@ -44,6 +42,7 @@ public final class EventDispatcher implements EventService {
     private final EventTracer tracer = new EventTracer();
     private final EventCounters counters;
     private final EventInspector inspector;
+    private final Waits waits = new Waits();
 
     /** A dispatcher that keeps no history. */
     public EventDispatcher(@NotNull EventErrorLogger errorLogger) {
@@ -59,7 +58,7 @@ public final class EventDispatcher implements EventService {
                 () -> subscriptions,
                 (subscription, type) -> !subscription.isClosed() && subscription.getEventType().isAssignableFrom(type),
                 Comparator.comparingInt(ListenerSubscription::getPriority).thenComparingLong(ListenerSubscription::getOrder));
-        this.inspector = new EventInspection(subscriptions, handlers, counters, history, worker, tracer);
+        this.inspector = new EventInspection(subscriptions, handlers, counters, history, worker, tracer, waits);
     }
 
     @NotNull
@@ -97,94 +96,74 @@ public final class EventDispatcher implements EventService {
     @Override
     public <E extends Event> CompletionStage<E> callEventAsync(@NotNull E event) {
         DispatchRule.check(event, DispatchMode.ASYNC);
-        return worker.submit(() -> callAs(event, DispatchMode.ASYNC));
+        CompletableFuture<E> done = new CompletableFuture<>();
+        worker.submit(() -> {
+            start(event, this::resume, done);
+            return null;
+        }).whenComplete((value, error) -> {
+            if (error != null) {
+                done.completeExceptionally(error);
+            }
+        });
+        return done;
     }
 
     @NotNull
     @Override
     public <E extends Event> CompletionStage<E> callEventAsync(@NotNull E event, @NotNull Executor executor) {
         DispatchRule.check(event, DispatchMode.ASYNC);
-        return CompletableFuture.supplyAsync(() -> callAs(event, DispatchMode.ASYNC), executor);
+        CompletableFuture<E> done = new CompletableFuture<>();
+        executor.execute(() -> start(event, executor, done));
+        return done;
+    }
+
+    // An event already under way must finish even when the queue of new work is full.
+    private void resume(Runnable task) {
+        CompletableFuture<Object> accepted = worker.submit(() -> {
+            task.run();
+            return null;
+        });
+        if (accepted.isCompletedExceptionally()) {
+            task.run();
+        }
+    }
+
+    private <E extends Event> void start(E event, Executor executor, CompletableFuture<E> done) {
+        try {
+            checkOpen();
+            CompletableFuture<Void> listeners = new CompletableFuture<>();
+            listeners.whenComplete((value, error) -> {
+                counters.count(event);
+                if (error == null) {
+                    done.complete(event);
+                } else {
+                    done.completeExceptionally(error);
+                }
+            });
+            dispatch(event, DispatchMode.ASYNC).runWaiting(executor, listeners);
+        } catch (Throwable error) {
+            done.completeExceptionally(error);
+        }
     }
 
     private <E extends Event> E callAs(E event, DispatchMode mode) {
         checkOpen();
         try {
-            dispatchInline(event, mode);
+            dispatch(event, mode).run();
         } finally {
             counters.count(event);
         }
         return event;
     }
 
+    private Dispatch dispatch(Event event, DispatchMode mode) {
+        return new Dispatch(event, mode, handlers.handlersFor(event.getClass()), tracer, errorLogger, waits);
+    }
+
     @NotNull
     @Override
     public EventInspector getInspector() {
         return inspector;
-    }
-
-    private void dispatchInline(Event event, DispatchMode mode) {
-        event.bindDispatch(mode, Thread.currentThread());
-        List<ListenerSubscription> matching = handlers.handlersFor(event.getClass());
-        Class<? extends Event> tracedAs = tracer.tracedAs(event.getClass());
-        List<EventTrace.Step> steps = tracedAs != null ? new ArrayList<>(matching.size()) : null;
-        for (int index = 0; index < matching.size(); index++) {
-            ListenerSubscription subscription = matching.get(index);
-            if (!subscription.isClosed()) {
-                deliver(subscription, event, steps);
-            }
-        }
-        if (tracedAs != null) {
-            tracer.record(tracedAs, event, steps, mode);
-        }
-    }
-
-    private void deliver(ListenerSubscription subscription, Event event, @Nullable List<EventTrace.Step> steps) {
-        String before = steps != null ? tracer.resultText(event) : null;
-        if (subscription.isIgnoreDenied() && !event.isAllowed()) {
-            if (steps != null) {
-                steps.add(step(subscription, true, false, 0, before, before));
-            }
-            return;
-        }
-        long started = System.nanoTime();
-        boolean failed = false;
-        subscription.beginInvocation();
-        try {
-            subscription.invoke(event);
-        } catch (Throwable error) {
-            failed = true;
-            subscription.recordFailure();
-            // A broken listener is logged and skipped; a dying JVM (out of memory, stack overflow) is not ours to hide.
-            Failures.rethrowIfFatal(error);
-            logFailure(subscription, event, error);
-        } finally {
-            long elapsed = System.nanoTime() - started;
-            subscription.recordElapsed(elapsed);
-            if (steps != null) {
-                steps.add(step(subscription, false, failed, elapsed, before, tracer.resultText(event)));
-            }
-        }
-    }
-
-    private static EventTrace.Step step(
-            ListenerSubscription subscription,
-            boolean skipped,
-            boolean failed,
-            long nanos,
-            @Nullable String before,
-            @Nullable String after) {
-        PluginEventScope scope = subscription.getScope();
-        return new EventTrace.Step(scope.getPlugin(), scope.getModule(), subscription.getPriority(), skipped, failed, nanos,
-                before, after);
-    }
-
-    // A broken logger must not cost the remaining listeners their turn.
-    private void logFailure(ListenerSubscription subscription, Event event, Throwable error) {
-        Failures.runCatchingNonFatal(() -> {
-            errorLogger.log(subscription.getScope().getPlugin(), "[pnLibrary/events] Listener failed for " + event.getClass().getName(), error);
-            return null;
-        });
     }
 
     @Override
@@ -213,6 +192,7 @@ public final class EventDispatcher implements EventService {
         }
         subscriptions.clear();
         handlers.invalidate(null);
+        waits.close();
         worker.close();
         if (history != null) {
             history.close();
@@ -235,6 +215,7 @@ public final class EventDispatcher implements EventService {
     void removeSubscription(ListenerSubscription subscription) {
         subscriptions.remove(subscription);
         handlers.invalidate(subscription.getEventType());
+        waits.cancel(subscription);
     }
 
     void removeScope(PluginId pluginId, PluginEventScope scope) {

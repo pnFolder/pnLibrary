@@ -38,7 +38,7 @@ val platformLibraries: Map<String, List<Root>> = mapOf(
         lib(libs.adventure.minimessage), lib(libs.adventure.plain),
     ),
     "BUNGEE" to listOf(
-        lib(libs.adventure.legacy),
+        lib(libs.adventure.legacy), lib(libs.adventure.platform.bungee),
         lib(libs.adventure.minimessage), lib(libs.adventure.plain), lib(libs.adventure.gson),
     ),
     "VELOCITY" to emptyList(),

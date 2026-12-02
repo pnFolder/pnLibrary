@@ -67,6 +67,26 @@
 ## Журнал (новое сверху)
 Обновляй эту секцию в конце каждой сессии: одна запись, что сделано и что осталось.
 
+### 2026-12-02 (ждущие слушатели событий)
+- `EventScope.subscribeAsync`, `listenAsync`, `@EventHandler` с `CompletionStage` (без таймаута и `denyOnFailure`: пользователь велел сделать как на Velocity) (`core/events/Dispatch`, `Waits`); `PlayerLoginCheckEvent` на Bukkit, Bungee, Velocity; `/pn bus waiting`, кнопка «Сейчас ждут», `EventInspector.waiting()`; Kotlin `subscribeSuspend`. `check apiCheck` и `publishToMavenLocal` прошли. На живых серверах не проверено; pnTest (на dev.6) не обновлялся. По просьбе пользователя вместе с правками для pnAuth уходит в `main` PR и выпускается как `0.1.0-dev.11` (только GitHub, без Maven Central).
+
+### 2026-12-02 (pnAuth: модульный логгер и чёрный ящик)
+- pnAuth переведён с Log/Sink/PlatformLoggerAdapter на PnLogger существующего модуля. Отладка UI/dialogs больше не заглушается, ошибки команд и кластерных повторов сохраняют стек. DiagnosticContainer принадлежит модулю и отдаёт быстрый снимок со счётчиками без данных аккаунтов.
+- Проверены реальный журнал pnLibrary, warning/debug, принадлежность диагностики модулю и освобождение регистрации при сбое. pnAuth clean test dist: 133 теста успешно. Runtime и публичный API библиотеки не менялись, релиз/commit/push не выполнялись.
+- Изучен EventTask Velocity: callEventAsync в pnLibrary уже есть, ожидание CompletionStage отдельного слушателя пока не реализовано и оставлено предложением. На живом сервере pnAuth не запускался.
+
+### 2026-12-02 (конфигурация pnAuth и локальная публикация SPI)
+- pnAuth использует ConfigScope существующего ModuleContext и один ManagedConfig для config.yml: аннотации pnLibrary, проверка runtime-настроек и маршрутов, ConfigSecret, миграция старых групп серверов через ConfigSteps с резервной копией. Убраны Elytrium и собственное файловое хранилище конфигурации из основного плагина; автономный Hub сохраняет отдельный загрузчик.
+- Обнаружена отсутствующая Maven-публикация modules/spi: POM pnlibrary-config ссылался на io.github.pnfolder.modules:spi, которого не было в локальном кэше. Добавлен maven-publish с существующими координатами; :modules:spi:publishToMavenLocal прошёл. Публичный Java API и runtime JAR библиотеки не менялись.
+- pnAuth: clean test dist успешен, 126 тестов (включая реальные проверки YamlConfigurations). На живом сервере не проверялось; GitHub-релиз, commit и push не выполнялись.
+
+### 2026-12-02 (pnAuth, общий транспорт UI, локальная dev.11)
+- Для pnAuth дополнена доставка title/clear/reset/bossbar через аудитории Bukkit, Bungee и Velocity. Bungee использует общий Adventure provider, который освобождается с платформенным адаптером; добавлена зависимость и загрузка runtime. Публичные контракты modules/api не менялись.
+- Подготовлена локальная версия 0.1.0-dev.11: 107 платформенных тестов прошли, publishToMavenLocal и distribution:build успешны. pnAuth переведён на модульные команды, задачи, события и сервисы этой версии; 116 тестов pnAuth и сборка проходят. На живых серверах не проверено. GitHub-релиз, каталог, коммиты и push не выполнялись.
+
+### 2026-12-01 (локальные зависимости dev.10)
+- Выполнен `publishToMavenLocal` из актуальной `main` (`0.1.0-dev.10`): сборка успешна, 20 модулей опубликованы в локальный Maven-кэш; наличие непустых JAR и POM проверено. Исходники и версии зависимостей плагинов не менялись. Тесты отдельно не запускались.
+
 ### 2026-11-30 (настройка плагина при регистрации)
 - `PluginRegistry.register(owner, Consumer<PluginBuilder>)` и `PluginRegistration.setup(...)`: плагин настраивается общим `PluginBuilder`. `ModuleInheritance` (core) заполняет модуль от плагина (модуль главнее; обновления, метрики, диагностика, загрузки, политика и `product` только первому модулю, чтобы продукт не регистрировался дважды). Библиотеки плагина грузятся сразу. Тест `PluginSetupTest`, `apiDump` сделан, `check` и `apiCheck` зелёные; `docs/modules.md`, `CHANGELOG.md` обновлены. pnClans и остальные плагины не переведены: нужна версия после 0.1.0-dev.9. `minecraft(...)` возвращает `void`, поэтому в Java настройка плагина пишется блоком, а не цепочкой.
 
