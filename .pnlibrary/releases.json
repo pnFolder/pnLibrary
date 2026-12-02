@@ -3,6 +3,59 @@
   "product": "pnlibrary",
   "releases": [
     {
+      "version": "0.1.0-dev.13",
+      "channel": "dev",
+      "description": "Конфиги: элементы YAML-списков пишутся с отступом под ключом.",
+      "changelogUrl": "https://github.com/pnFolder/pnLibrary/blob/main/.pnlibrary/changelogs/0.1.0-dev.13.md",
+      "publishedAt": "2026-12-02T23:00:24Z",
+      "api": {
+        "minimum": 3,
+        "maximum": 3
+      },
+      "artifacts": [
+        {
+          "file": "pnLibrary-0.1.0-dev.13-bukkit-java8.jar",
+          "platform": "BUKKIT",
+          "java": {
+            "minimum": 8
+          },
+          "url": "https://github.com/pnFolder/pnLibrary/releases/download/v0.1.0-dev.13/pnLibrary-0.1.0-dev.13-bukkit-java8.jar",
+          "sha256": "2db4dd2b80286db660ca7575b89cc74dbaca4afbef9f9992051a025c79f3517e",
+          "size": 5957083
+        },
+        {
+          "file": "pnLibrary-0.1.0-dev.13-bungeecord-java8.jar",
+          "platform": "BUNGEECORD",
+          "java": {
+            "minimum": 8
+          },
+          "url": "https://github.com/pnFolder/pnLibrary/releases/download/v0.1.0-dev.13/pnLibrary-0.1.0-dev.13-bungeecord-java8.jar",
+          "sha256": "d44d32630d48c195e7fe399607f777c98c259aba0e832a796a4972fb36dae20e",
+          "size": 5522039
+        },
+        {
+          "file": "pnLibrary-0.1.0-dev.13-velocity-java17.jar",
+          "platform": "VELOCITY",
+          "java": {
+            "minimum": 17
+          },
+          "url": "https://github.com/pnFolder/pnLibrary/releases/download/v0.1.0-dev.13/pnLibrary-0.1.0-dev.13-velocity-java17.jar",
+          "sha256": "acad667d23cdb96dec9c4dd70af52f161c8f7766c16f5f7b51d29434f132a41f",
+          "size": 5347788
+        },
+        {
+          "file": "pnLibrary-0.1.0-dev.13-universal.jar",
+          "platform": "UNIVERSAL",
+          "java": {
+            "minimum": 8
+          },
+          "url": "https://github.com/pnFolder/pnLibrary/releases/download/v0.1.0-dev.13/pnLibrary-0.1.0-dev.13-universal.jar",
+          "sha256": "3ae745bbe00a33dc2c7dfe0a5c45850b323e0ec27723039ab5ca1f652bd7babe",
+          "size": 4926571
+        }
+      ]
+    },
+    {
       "version": "0.1.0-dev.12",
       "channel": "dev",
       "description": "Свои консольные карточки для плагинов: context.getMessages().card(...), режимы STANDARD, SOLID и ALERT, дерево CardTree; у всех карточек черта по ширине шапки, жирные заголовок и статус, перенос длинных строк.",
