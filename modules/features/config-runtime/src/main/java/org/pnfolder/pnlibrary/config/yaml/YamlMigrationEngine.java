@@ -34,6 +34,8 @@ final class YamlMigrationEngine {
         options.setDefaultFlowStyle(DumperOptions.FlowStyle.BLOCK);
         options.setPrettyFlow(true);
         options.setIndent(2);
+        options.setIndicatorIndent(2);
+        options.setIndentWithIndicator(true);
         options.setWidth(120);
         return new Yaml(new SafeConstructor(new LoaderOptions()), new Representer(options), options);
     }
