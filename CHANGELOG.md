@@ -19,6 +19,11 @@
   - `Delivery` переписан в один класс-отчёт: `status` (`DELIVERED`, `PARTIAL`, `UNSUPPORTED`, `FAILED`), `receipts` (ответ каждого получателя: имя, исход, причина сбоя), `delivered`, `failures`, `failure`, `orThrow()`. Фабрики `Delivery.delivered()`, `unsupported()`, `failed(cause)`, `of(accepted)`, `combine(...)`, `to(audience, operation)`. Вместо прежних `Delivered`/`Unsupported`/`Failed`. `Delivery.to(audience, it -> it.sendMessage(...))` работает для любой аудитории Adventure: одного получателя или группы (каждый получает операцию, даже если другой упал; пустая группа это `UNSUPPORTED`; частичный успех теперь `PARTIAL`, а не потерян).
   - Звук и заголовок больше не возвращают `Delivery`; он остался у эффектов, частиц и команд. `LibraryAudience.dynamic` заменён функцией `dynamicAudience`.
 - Чат: подпапка `api.chat.style` убрана. `ChatPalette` лежит в `api.chat`, `ChatTone`, `ChatNotice` и `ConfirmChoice` собраны в один файл `ChatMessages.kt`. Меняется только путь импорта: `api.chat.style.ChatPalette` стал `api.chat.ChatPalette`, то же для `ChatTone` и `color`. В `ChatKit` кнопки команд (`button`, `option`) используют один общий код.
+### Консольные карточки для плагинов
+
+- `context.getMessages().card(title)` и `card(tone, title)`: свободный конструктор `ConsoleCardBuilder` (маскот, таблица, списки, дерево `CardTree`, статус, `render`/`send`/`record`), режимы `STANDARD`, `SOLID`, `ALERT`, свой цвет. Описание: `docs/console-cards.md`.
+- Все карточки библиотеки: нижняя черта по ширине шапки, жирные заголовок и статус, перенос длинных пунктов, значения в таблице выровнены по самой длинной подписи.
+
 ### Ждущие слушатели событий
 
 - Слушатель может вернуть `CompletionStage` (`listenAsync`, `@EventHandler`), событие дождётся его без занятого потока. Настроек нет, как на Velocity.

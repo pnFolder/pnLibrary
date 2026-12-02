@@ -93,7 +93,7 @@ final class LoadedModule implements ModuleContext, MinecraftForcible {
         this.expansions = new ModuleExpansions(host.shared.getExpansions(), host.shared.getLibraryExpansions());
         this.lifecycle = new ModuleLifecycleReporter(owner, id, metadata, resources, host.logging, host.shared.getPlaceholders(),
                 placeholderApiEnabled, this::isClosed);
-        this.messages = new ModuleMessages(owner, host.logging);
+        this.messages = new ModuleMessages(owner, metadata, host.logging);
         this.actions = new ModuleActionService(resources, host.scenarios, ModuleDiagnosticsName.of(key, id));
     }
 

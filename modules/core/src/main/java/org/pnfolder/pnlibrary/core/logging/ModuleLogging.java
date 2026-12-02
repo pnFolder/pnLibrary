@@ -3,6 +3,9 @@ package org.pnfolder.pnlibrary.core.logging;
 import java.util.Objects;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.pnfolder.pnlibrary.api.chat.style.ChatTone;
+import org.pnfolder.pnlibrary.api.logging.ConsoleCardBuilder;
+import org.pnfolder.pnlibrary.api.plugin.metadata.PluginMetadata;
 import org.pnfolder.pnlibrary.api.logging.LogLevel;
 import org.pnfolder.pnlibrary.api.logging.LoggingService;
 import org.pnfolder.pnlibrary.api.logging.MessageBox;
@@ -66,6 +69,13 @@ public final class ModuleLogging implements LoggingService {
     @Override
     public @NotNull MessageBox box(@NotNull Object owner, @NotNull String title) {
         return new StartupBox(environment, owner, title, BoxKind.GENERIC, title, null);
+    }
+
+    @Override
+    public @NotNull ConsoleCardBuilder card(@NotNull Object owner, @NotNull PluginMetadata metadata,
+                                            @Nullable ChatTone tone, @NotNull String title) {
+        return new ModuleConsoleCard(environment.logging, owner, metadata,
+            logger(owner, metadata.getId().getValue()), tone, title);
     }
 
     @Override

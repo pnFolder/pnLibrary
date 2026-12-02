@@ -13,6 +13,11 @@ public final class ConsoleTheme {
     /** Sequence that restores the platform's default style. */
     public final String reset;
 
+    /** Style applied to list item text. */
+    public final String content;
+    /** Style added after the color of the title and status line, such as bold. */
+    public final String emphasis;
+
     /**
      * Creates a theme from platform-specific style sequences.
      *
@@ -23,11 +28,29 @@ public final class ConsoleTheme {
      * @param reset style reset sequence
      */
     public ConsoleTheme(String border, String accent, String text, String muted, String reset) {
+        this(border, accent, text, muted, reset, muted, "");
+    }
+
+    /**
+     * Creates a theme that also styles list items and emphasizes the title and status line.
+     *
+     * @param border border style
+     * @param accent emphasized-value style
+     * @param text ordinary text style
+     * @param muted secondary text style
+     * @param reset style reset sequence
+     * @param content list item text style
+     * @param emphasis title and status addition
+     */
+    public ConsoleTheme(String border, String accent, String text, String muted, String reset,
+                        String content, String emphasis) {
         this.border = value(border);
         this.accent = value(accent);
         this.text = value(text);
         this.muted = value(muted);
         this.reset = value(reset);
+        this.content = value(content);
+        this.emphasis = value(emphasis);
     }
 
     /** Creates an unstyled theme.

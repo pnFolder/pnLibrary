@@ -46,53 +46,23 @@ public final class ConsoleCard {
     public List<String> render() {
         List<String> result = new ArrayList<>();
         result.add("");
-        result.add(theme.border + "          ━━━━━━━━━━━ " + title + " ━━━━━━━━━━━" + theme.reset);
+        result.add(theme.border + "          " + rule(11) + " " + theme.emphasis + title + theme.reset
+                + theme.border + " " + rule(11) + theme.reset);
         for (int index = 0; index < lines.size(); index++) {
             Object line = lines.get(index);
-            if (line instanceof Row) result.add(((Row) line).render(theme, connector(index)));
+            if (line instanceof CardRow) ((CardRow) line).render(theme, lines, index, result);
             else result.add((String) line);
         }
-        result.add(theme.border + "          ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" + theme.reset);
+        // As wide as the header: two rules of 11, the title and the spaces around it.
+        result.add(theme.border + "          " + rule(24 + title.codePointCount(0, title.length())) + theme.reset);
         result.add("");
         return Collections.unmodifiableList(result);
     }
 
-    private static String pad(String value, int width) {
-        String checked = value;
-        StringBuilder result = new StringBuilder(checked);
-        while (result.length() < width) result.append(' ');
-        if (result.length() >= width) result.append("  ");
+    private static String rule(int width) {
+        StringBuilder result = new StringBuilder(width);
+        while (result.length() < width) result.append('\u2501');
         return result.toString();
-    }
-
-    /** A detail or item row whose connector depends on its neighbours, so a group can never be drawn out of order. */
-    private static final class Row {
-        private final boolean detail;
-        private final String label;
-        private final String value;
-
-        private Row(boolean detail, String label, String value) {
-            this.detail = detail;
-            this.label = label;
-            this.value = value;
-        }
-
-        private String render(ConsoleTheme theme, String connector) {
-            if (!detail) return theme.muted + "              " + connector + " " + label + theme.reset;
-            return theme.muted + "            " + connector + " " + theme.text + pad(label, 22)
-                    + theme.accent + value + theme.reset;
-        }
-    }
-
-    /** The connector of the row at {@code index}: top, middle or bottom of its run of rows of the same kind. */
-    private String connector(int index) {
-        Row row = (Row) lines.get(index);
-        boolean before = index > 0 && lines.get(index - 1) instanceof Row && ((Row) lines.get(index - 1)).detail == row.detail;
-        boolean after = index + 1 < lines.size() && lines.get(index + 1) instanceof Row
-                && ((Row) lines.get(index + 1)).detail == row.detail;
-        if (!after) return "└";
-        if (!row.detail) return "├"; // the section heading above is the top of an item group
-        return before ? "├" : "┌";
     }
 
     /** Sends this card.
@@ -186,7 +156,7 @@ public final class ConsoleCard {
          * @return this builder
          */
         public Builder firstDetail(String label, Object value) {
-            lines.add(new Row(true, text(label), String.valueOf(value)));
+            lines.add(CardRow.detail(text(label), String.valueOf(value)));
             return this;
         }
 
@@ -198,7 +168,7 @@ public final class ConsoleCard {
          * @return this builder
          */
         public Builder detail(String label, Object value) {
-            lines.add(new Row(true, text(label), String.valueOf(value)));
+            lines.add(CardRow.detail(text(label), String.valueOf(value)));
             return this;
         }
 
@@ -210,7 +180,7 @@ public final class ConsoleCard {
          * @return this builder
          */
         public Builder lastDetail(String label, Object value) {
-            lines.add(new Row(true, text(label), String.valueOf(value)));
+            lines.add(CardRow.detail(text(label), String.valueOf(value)));
             return this;
         }
 
@@ -238,13 +208,25 @@ public final class ConsoleCard {
         }
 
         /**
+         * Adds a free line of ordinary text.
+         *
+         * @param value line text, possibly carrying its own style sequences
+         * @return this builder
+         */
+        public Builder line(String value) {
+            if (value == null) throw new IllegalArgumentException("line is required");
+            lines.add(theme.text + "            " + value + theme.reset);
+            return this;
+        }
+
+        /**
          * Adds a middle item to the current section.
          *
          * @param value item text
          * @return this builder
          */
         public Builder item(String value) {
-            lines.add(new Row(false, text(value), ""));
+            lines.add(CardRow.item(text(value)));
             return this;
         }
 
@@ -255,7 +237,7 @@ public final class ConsoleCard {
          * @return this builder
          */
         public Builder lastItem(String value) {
-            lines.add(new Row(false, text(value), ""));
+            lines.add(CardRow.item(text(value)));
             return this;
         }
 
@@ -278,7 +260,7 @@ public final class ConsoleCard {
          * @return this builder
          */
         public Builder status(String value) {
-            lines.add(theme.accent + "          ■ " + text(value) + theme.reset);
+            lines.add(theme.accent + theme.emphasis + "          ■ " + text(value) + theme.reset);
             return this;
         }
 
@@ -288,10 +270,15 @@ public final class ConsoleCard {
 
         private void appendTree(ConsoleTree node, String prefix, boolean last, boolean root) {
             String connector = root ? (node.children().isEmpty() ? "└ " : "┌ ") : (last ? "└ " : "├ ");
-            lines.add(theme.muted + "            " + prefix + connector + theme.text + node.text() + theme.reset);
+            String below = prefix + (root || last ? "  " : "│ ");
+            String branch = prefix + connector;
+            for (String part : TextWrap.wrap(node.text())) {
+                lines.add(theme.muted + "            " + branch + theme.text + part + theme.reset);
+                branch = below;
+            }
             List<ConsoleTree> children = node.children();
             for (int index = 0; index < children.size(); index++) {
-                appendTree(children.get(index), prefix + (root ? "  " : (last ? "  " : "│ ")),
+                appendTree(children.get(index), below,
                         index == children.size() - 1, false);
             }
         }
