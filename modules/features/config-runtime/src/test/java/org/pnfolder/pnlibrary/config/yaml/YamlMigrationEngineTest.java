@@ -54,6 +54,13 @@ class YamlMigrationEngineTest {
     }
 
     @Test
+    void listItemsAreIndentedUnderTheirKey() {
+        YamlMigrationEngine.Result result = engine.migrate("old: 1\nhost: h\nlist: [a, b]\n", new Steps());
+
+        assertTrue(result.getContent().contains("list:\n  - a\n  - b"), result.getContent());
+    }
+
+    @Test
     void theResultCarriesTheLatestVersionMarkerOnce() {
         YamlMigrationEngine.Result result = engine.migrate("old: 1\nhost: h\n", new Steps());
 
