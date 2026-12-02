@@ -22,3 +22,7 @@ public final class org/pnfolder/pnlibrary/kotlin/CooldownsKt {
 	public static final fun tier-SxA4cEA (Lorg/pnfolder/pnlibrary/api/cooldowns/Cooldown$Builder;Ljava/lang/String;J)Lorg/pnfolder/pnlibrary/api/cooldowns/Cooldown$Builder;
 }
 
+public final class org/pnfolder/pnlibrary/kotlin/EventsKt {
+	public static final fun subscribeSuspending (Lorg/pnfolder/pnlibrary/api/events/bus/EventScope;Ljava/lang/Class;IZLkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/functions/Function2;)Lorg/pnfolder/pnlibrary/api/events/listener/EventSubscription;
+}
+

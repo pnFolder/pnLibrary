@@ -15,6 +15,7 @@ dependencies {
     implementation(libs.libby.bungee)
     implementation(libs.faststats.bungeecord.j8)
     implementation(libs.adventure.legacy)
+    implementation(libs.adventure.platform.bungee)
     compileOnly(libs.bungeecord.api)
     compileOnly(libs.jetbrains.annotations)
 

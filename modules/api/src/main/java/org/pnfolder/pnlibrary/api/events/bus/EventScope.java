@@ -4,6 +4,7 @@ import java.util.function.Consumer;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.pnfolder.pnlibrary.api.events.Event;
+import org.pnfolder.pnlibrary.api.events.listener.AsyncEventListener;
 import org.pnfolder.pnlibrary.api.events.listener.EventListenerBuilder;
 import org.pnfolder.pnlibrary.api.events.listener.EventListenerRegistration;
 import org.pnfolder.pnlibrary.api.events.listener.EventPriority;
@@ -54,6 +55,29 @@ public interface EventScope extends EventPublisher, AutoCloseable {
     @NotNull
     <E extends Event> EventSubscription subscribe(
             @NotNull Class<E> eventType, int priority, boolean ignoreDenied, @NotNull Consumer<E> listener);
+
+    /** Registers a listener the event waits for, using the default priority. */
+    @NotNull
+    default <E extends Event> EventSubscription subscribeAsync(
+            @NotNull Class<E> eventType, @NotNull AsyncEventListener<E> listener) {
+        return subscribeAsync(eventType, EventPriority.NORMAL, false, listener);
+    }
+
+    /**
+     * Registers a listener the event waits for. The next listener runs once the returned stage completes; no thread is
+     * blocked meanwhile. A failed stage is logged and the event goes on. There is no time limit: complete the stage in
+     * every case.
+     *
+     * <p>Waiting is only possible in {@code callEventAsync}. A synchronous {@code callEvent} does not run such a
+     * listener at all and counts it as failed.
+     *
+     * <pre>{@code
+     * scope.subscribeAsync(PlayerLoginCheckEvent.class, event -> accounts.load(event.getUniqueId()));
+     * }</pre>
+     */
+    @NotNull
+    <E extends Event> EventSubscription subscribeAsync(
+            @NotNull Class<E> eventType, int priority, boolean ignoreDenied, @NotNull AsyncEventListener<E> listener);
 
     /**
      * Starts building a subscription to {@code eventType} in this scope.

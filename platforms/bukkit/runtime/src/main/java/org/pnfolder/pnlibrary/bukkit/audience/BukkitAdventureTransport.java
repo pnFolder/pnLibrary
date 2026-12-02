@@ -110,6 +110,11 @@ public final class BukkitAdventureTransport implements AutoCloseable {
     }
 
     /** Paper players are already audiences; elsewhere the platform provider finds them, and an empty answer means it is broken. */
+    Audience audience(Player player) {
+        Audience recipient = recipient(player);
+        return recipient != null ? recipient : Audience.empty();
+    }
+
     private Audience recipient(Player player) {
         Audience found = player instanceof Audience ? (Audience) player : null;
         if (found == null && audiences != null) {

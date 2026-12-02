@@ -30,6 +30,7 @@ import org.pnfolder.pnlibrary.core.text.CoreFormatting;
  * /pn bus range [1h|24h|7d|30d]                 calls in the last hour, day, week or month, busiest first
  * /pn bus export [csv|json]                     writes the counters of days and hours to a file next to the history
  * /pn bus errors [page]                         listeners that threw, the most failures first
+ * /pn bus waiting [page]                        listeners events are waiting for now, the longest first
  * /pn bus plugin &lt;id&gt; [page]                   the listeners of one plugin with time and failures
  * /pn bus trace &lt;event&gt;, trace off &lt;event&gt;    switches the recording of an event on or off
  * /pn bus traces [event]                        recorded calls, listener by listener, with the result before and after each
@@ -122,6 +123,7 @@ public final class EventBusCommand {
     }
 
     private void problemViews(CommandBuilder root) {
+        root.literal("waiting", node -> withPage(node, context -> listeners.waiting(context, 1), listeners::waiting));
         root.literal("errors", node -> withPage(node, context -> listeners.errors(context, 1), listeners::errors));
         root.literal("plugin", node -> node.argument("id", ArgumentType.string(), id -> {
             id.suggests(context -> pluginIds());

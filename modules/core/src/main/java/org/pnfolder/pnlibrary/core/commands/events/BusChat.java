@@ -45,6 +45,7 @@ final class BusChat {
                 new CommandHint(ROOT + " range [1h|24h|7d|30d]", "вызовы за период"),
                 new CommandHint(ROOT + " top [calls|denied]", "самые частые события"),
                 new CommandHint(ROOT + " errors [страница]", "слушатели с ошибками"),
+                new CommandHint(ROOT + " waiting [страница]", "кого события ждут сейчас"),
                 new CommandHint(ROOT + " plugin <плагин>", "слушатели одного плагина"),
                 new CommandHint(ROOT + " trace <событие>", "записывать вызовы"),
                 new CommandHint(ROOT + " traces", "записанные вызовы"),
@@ -81,6 +82,9 @@ final class BusChat {
         Component line = kit.text("   ").append(title).append(kit.text("  приоритет " + info.getPriority(), ChatPalette.SOFT));
         if (info.getIgnoreDenied()) {
             line = line.append(kit.text("  ignoreDenied", ChatPalette.INFO));
+        }
+        if (info.isWaiting()) {
+            line = line.append(kit.text("  событие ждёт", ChatPalette.INFO));
         }
         if (info.getFailures() > 0) {
             line = line.append(kit.text("  ошибок " + info.getFailures(), ChatPalette.DANGER));

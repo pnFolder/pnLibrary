@@ -1,14 +1,16 @@
 package org.pnfolder.pnlibrary.core.events;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.pnfolder.pnlibrary.api.events.Event;
 import org.pnfolder.pnlibrary.api.events.inspect.ListenerInfo;
+import org.pnfolder.pnlibrary.api.events.listener.AsyncEventListener;
 import org.pnfolder.pnlibrary.api.events.listener.EventSubscription;
 
+import java.util.concurrent.CompletionStage;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.LongAdder;
-import java.util.function.Consumer;
 
 /** One listener of one event type, with the counters of how it has been doing. */
 final class ListenerSubscription implements EventSubscription {
@@ -17,7 +19,8 @@ final class ListenerSubscription implements EventSubscription {
     private final Class<? extends Event> eventType;
     private final int priority;
     private final boolean ignoreDenied;
-    private final Consumer<Event> listener;
+    private final AsyncEventListener<Event> listener;
+    private final boolean waiting;
     private final long order;
     private final String source;
     private final LongAdder invocations = new LongAdder();
@@ -33,7 +36,8 @@ final class ListenerSubscription implements EventSubscription {
             Class<E> eventType,
             int priority,
             boolean ignoreDenied,
-            Consumer<E> listener,
+            AsyncEventListener<E> listener,
+            boolean waiting,
             long order,
             String source) {
         this.dispatcher = dispatcher;
@@ -41,7 +45,8 @@ final class ListenerSubscription implements EventSubscription {
         this.eventType = eventType;
         this.priority = priority;
         this.ignoreDenied = ignoreDenied;
-        this.listener = (Consumer<Event>) (Consumer<?>) listener;
+        this.listener = (AsyncEventListener<Event>) (AsyncEventListener<?>) listener;
+        this.waiting = waiting;
         this.order = order;
         this.source = source;
     }
@@ -74,6 +79,10 @@ final class ListenerSubscription implements EventSubscription {
         failures.increment();
     }
 
+    boolean isWaiting() {
+        return waiting;
+    }
+
     void recordElapsed(long nanos) {
         totalNanos.add(nanos);
         maxNanos.accumulateAndGet(nanos, Math::max);
@@ -82,11 +91,14 @@ final class ListenerSubscription implements EventSubscription {
     @NotNull
     ListenerInfo info() {
         return new ListenerInfo(scope.getPlugin(), scope.getModule(), eventType.getName(), priority, ignoreDenied, source,
-                invocations.sum(), failures.sum(), totalNanos.sum(), maxNanos.get());
+                invocations.sum(), failures.sum(), totalNanos.sum(), maxNanos.get(),
+                waiting);
     }
 
-    void invoke(Event event) {
-        listener.accept(eventType.cast(event));
+    /** The stage of a waiting listener; {@code null} once a plain listener has returned. */
+    @Nullable
+    CompletionStage<?> invoke(Event event) {
+        return listener.handle(eventType.cast(event));
     }
 
     @Override

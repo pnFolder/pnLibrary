@@ -39,6 +39,7 @@ public final class MenuCalls {
     public static final String MODULE_ACTION = "moduleAction";
     public static final String EVENTS = "events";
     public static final String LISTENERS = "listeners";
+    public static final String WAITING_LISTENERS = "waitingListeners";
     public static final String EVENT_HISTORY = "eventHistory";
     public static final String EVENT_HISTORY_DAYS = "eventHistoryDays";
     public static final String TRACED_EVENTS = "tracedEvents";

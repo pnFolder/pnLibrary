@@ -46,6 +46,12 @@ public final class EventListenerBuilder<E extends Event> {
         return this;
     }
 
+    /** Registers a listener the event waits for; see {@code EventScope.subscribeAsync}. */
+    @NotNull
+    public EventSubscription listenAsync(@NotNull AsyncEventListener<E> listener) {
+        return scope.subscribeAsync(eventType, priority, ignoreDenied, listener);
+    }
+
     /** Registers {@code listener} with the configured options and returns the live subscription. */
     @NotNull
     public EventSubscription listen(@NotNull Consumer<E> listener) {

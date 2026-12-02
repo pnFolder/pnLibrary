@@ -17,6 +17,9 @@ public final class EventQuestions {
             case MenuCalls.LISTENERS:
                 ask.give(data.listeners());
                 return true;
+            case MenuCalls.WAITING_LISTENERS:
+                ask.give(data.waitingListeners());
+                return true;
             case MenuCalls.EVENT_HISTORY:
                 ask.give(data.eventHistory(ask.text("type")));
                 return true;

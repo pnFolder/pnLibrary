@@ -1035,6 +1035,8 @@ public abstract interface class org/pnfolder/pnlibrary/api/events/bus/EventScope
 	public fun subscribe (Ljava/lang/Class;ILjava/util/function/Consumer;)Lorg/pnfolder/pnlibrary/api/events/listener/EventSubscription;
 	public abstract fun subscribe (Ljava/lang/Class;IZLjava/util/function/Consumer;)Lorg/pnfolder/pnlibrary/api/events/listener/EventSubscription;
 	public fun subscribe (Ljava/lang/Class;Ljava/util/function/Consumer;)Lorg/pnfolder/pnlibrary/api/events/listener/EventSubscription;
+	public abstract fun subscribeAsync (Ljava/lang/Class;IZLorg/pnfolder/pnlibrary/api/events/listener/AsyncEventListener;)Lorg/pnfolder/pnlibrary/api/events/listener/EventSubscription;
+	public fun subscribeAsync (Ljava/lang/Class;Lorg/pnfolder/pnlibrary/api/events/listener/AsyncEventListener;)Lorg/pnfolder/pnlibrary/api/events/listener/EventSubscription;
 }
 
 public abstract interface class org/pnfolder/pnlibrary/api/events/bus/EventService : java/lang/AutoCloseable, org/pnfolder/pnlibrary/api/events/bus/EventPublisher {
@@ -1082,11 +1084,13 @@ public abstract interface class org/pnfolder/pnlibrary/api/events/inspect/EventI
 	public fun plugins (Ljava/lang/Class;)Ljava/util/List;
 	public abstract fun tracedEvents ()Ljava/util/List;
 	public abstract fun traces ()Ljava/util/List;
+	public abstract fun waiting ()Ljava/util/List;
 }
 
 public final class org/pnfolder/pnlibrary/api/events/inspect/ListenerInfo {
 	public fun <init> (Lorg/pnfolder/pnlibrary/api/plugin/PluginId;Lorg/pnfolder/pnlibrary/api/plugin/ModuleId;Ljava/lang/String;IZLjava/lang/String;JJ)V
 	public fun <init> (Lorg/pnfolder/pnlibrary/api/plugin/PluginId;Lorg/pnfolder/pnlibrary/api/plugin/ModuleId;Ljava/lang/String;IZLjava/lang/String;JJJJ)V
+	public fun <init> (Lorg/pnfolder/pnlibrary/api/plugin/PluginId;Lorg/pnfolder/pnlibrary/api/plugin/ModuleId;Ljava/lang/String;IZLjava/lang/String;JJJJZ)V
 	public fun equals (Ljava/lang/Object;)Z
 	public fun getAverageNanos ()J
 	public fun getEventType ()Ljava/lang/String;
@@ -1100,6 +1104,15 @@ public final class org/pnfolder/pnlibrary/api/events/inspect/ListenerInfo {
 	public fun getSource ()Ljava/lang/String;
 	public fun getTotalNanos ()J
 	public fun hashCode ()I
+	public fun isWaiting ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/pnfolder/pnlibrary/api/events/inspect/WaitingListener {
+	public fun <init> (Lorg/pnfolder/pnlibrary/api/events/inspect/ListenerInfo;Ljava/lang/String;Ljava/time/Duration;)V
+	public fun getEventName ()Ljava/lang/String;
+	public fun getListener ()Lorg/pnfolder/pnlibrary/api/events/inspect/ListenerInfo;
+	public fun getWaited ()Ljava/time/Duration;
 	public fun toString ()Ljava/lang/String;
 }
 
@@ -1156,6 +1169,10 @@ public final class org/pnfolder/pnlibrary/api/events/inspect/trace/EventTrace$St
 	public fun toString ()Ljava/lang/String;
 }
 
+public abstract interface class org/pnfolder/pnlibrary/api/events/listener/AsyncEventListener {
+	public abstract fun handle (Lorg/pnfolder/pnlibrary/api/events/Event;)Ljava/util/concurrent/CompletionStage;
+}
+
 public abstract interface annotation class org/pnfolder/pnlibrary/api/events/listener/EventHandler : java/lang/annotation/Annotation {
 	public abstract fun ignoreDenied ()Z
 	public abstract fun priority ()I
@@ -1165,6 +1182,7 @@ public final class org/pnfolder/pnlibrary/api/events/listener/EventListenerBuild
 	public fun <init> (Lorg/pnfolder/pnlibrary/api/events/bus/EventScope;Ljava/lang/Class;)V
 	public fun ignoreDenied ()Lorg/pnfolder/pnlibrary/api/events/listener/EventListenerBuilder;
 	public fun listen (Ljava/util/function/Consumer;)Lorg/pnfolder/pnlibrary/api/events/listener/EventSubscription;
+	public fun listenAsync (Lorg/pnfolder/pnlibrary/api/events/listener/AsyncEventListener;)Lorg/pnfolder/pnlibrary/api/events/listener/EventSubscription;
 	public fun listenOnce (Ljava/util/function/Consumer;)Lorg/pnfolder/pnlibrary/api/events/listener/EventSubscription;
 	public fun priority (I)Lorg/pnfolder/pnlibrary/api/events/listener/EventListenerBuilder;
 }
@@ -1206,6 +1224,16 @@ public abstract class org/pnfolder/pnlibrary/api/events/player/PlayerLifecycleEv
 	public final fun getName ()Ljava/lang/String;
 	public final fun getPlayer ()Lorg/pnfolder/pnlibrary/api/audience/OnlinePlayer;
 	public final fun getUniqueId ()Ljava/util/UUID;
+}
+
+public final class org/pnfolder/pnlibrary/api/events/player/PlayerLoginCheckEvent : org/pnfolder/pnlibrary/api/events/ResultedEvent {
+	public fun <init> (Ljava/util/UUID;Ljava/lang/String;)V
+	public fun getName ()Ljava/lang/String;
+	public fun getResult ()Lorg/pnfolder/pnlibrary/api/events/ResultedEvent$ComponentResult;
+	public synthetic fun getResult ()Lorg/pnfolder/pnlibrary/api/events/ResultedEvent$Result;
+	public fun getUniqueId ()Ljava/util/UUID;
+	public fun setResult (Lorg/pnfolder/pnlibrary/api/events/ResultedEvent$ComponentResult;)V
+	public synthetic fun setResult (Lorg/pnfolder/pnlibrary/api/events/ResultedEvent$Result;)V
 }
 
 public abstract class org/pnfolder/pnlibrary/api/expansions/AbstractExpansion : org/pnfolder/pnlibrary/api/expansions/Expansion {

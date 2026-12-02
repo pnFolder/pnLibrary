@@ -26,6 +26,7 @@ public final class ListenerInfo {
     private final long failures;
     private final long totalNanos;
     private final long maxNanos;
+    private final boolean waiting;
 
     /** Description of a listener of a release that did not measure time. */
     public ListenerInfo(
@@ -65,6 +66,28 @@ public final class ListenerInfo {
             long failures,
             long totalNanos,
             long maxNanos) {
+        this(plugin, module, eventType, priority, ignoreDenied, source, invocations, failures, totalNanos, maxNanos,
+                false);
+    }
+
+    /**
+     * The same, for a bus with waiting listeners.
+     *
+     * @param waiting whether the event waits for a stage of this listener
+     */
+    public ListenerInfo(
+            @NotNull PluginId plugin,
+            @Nullable ModuleId module,
+            @NotNull String eventType,
+            int priority,
+            boolean ignoreDenied,
+            @NotNull String source,
+            long invocations,
+            long failures,
+            long totalNanos,
+            long maxNanos,
+            boolean waiting) {
+        this.waiting = waiting;
         this.plugin = Objects.requireNonNull(plugin, "plugin");
         this.module = module;
         this.eventType = Objects.requireNonNull(eventType, "eventType");
@@ -131,6 +154,11 @@ public final class ListenerInfo {
         return maxNanos;
     }
 
+    /** Whether the event waits for this listener: it returns a {@code CompletionStage}. */
+    public boolean isWaiting() {
+        return waiting;
+    }
+
     /** Mean time of one run in nanoseconds, or {@code 0} when the listener has not run. */
     public long getAverageNanos() {
         return invocations > 0 ? totalNanos / invocations : 0;
@@ -151,6 +179,7 @@ public final class ListenerInfo {
                 && failures == that.failures
                 && totalNanos == that.totalNanos
                 && maxNanos == that.maxNanos
+                && waiting == that.waiting
                 && plugin.equals(that.plugin)
                 && Objects.equals(module, that.module)
                 && eventType.equals(that.eventType)
@@ -159,7 +188,7 @@ public final class ListenerInfo {
 
     @Override
     public int hashCode() {
-        return Objects.hash(plugin, module, eventType, priority, ignoreDenied, source, invocations, failures, totalNanos, maxNanos);
+        return Objects.hash(plugin, module, eventType, priority, ignoreDenied, source, invocations, failures, totalNanos, maxNanos, waiting);
     }
 
     @Override

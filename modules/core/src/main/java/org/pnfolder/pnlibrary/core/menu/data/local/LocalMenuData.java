@@ -24,6 +24,7 @@ import org.pnfolder.pnlibrary.api.config.ConfigId;
 import org.pnfolder.pnlibrary.api.config.ConfigSetting;
 import org.pnfolder.pnlibrary.api.events.inspect.EventInfo;
 import org.pnfolder.pnlibrary.api.events.inspect.ListenerInfo;
+import org.pnfolder.pnlibrary.api.events.inspect.WaitingListener;
 import org.pnfolder.pnlibrary.api.events.inspect.history.EventDay;
 import org.pnfolder.pnlibrary.api.events.inspect.trace.EventTrace;
 import org.pnfolder.pnlibrary.api.placeholders.info.PlaceholderInfo;
@@ -220,6 +221,11 @@ public final class LocalMenuData extends LocalMenuUpdates {
     @Override
     public @NotNull List<ListenerInfo> listeners() {
         return events.listeners();
+    }
+
+    @Override
+    public @NotNull List<WaitingListener> waitingListeners() {
+        return events.waiting();
     }
 
     @Override

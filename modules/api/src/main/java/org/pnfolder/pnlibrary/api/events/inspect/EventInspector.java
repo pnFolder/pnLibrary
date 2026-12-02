@@ -124,6 +124,10 @@ public interface EventInspector {
     @NotNull
     List<EventHour> hourly(@Nullable String eventType);
 
+    /** Events that wait for a listener right now, the longest wait first. */
+    @NotNull
+    List<WaitingListener> waiting();
+
     /** How many asynchronous events were accepted and still wait for a free thread. */
     int asyncQueued();
 

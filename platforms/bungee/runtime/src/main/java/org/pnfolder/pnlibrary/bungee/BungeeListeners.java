@@ -20,7 +20,7 @@ final class BungeeListeners implements AutoCloseable {
     }
 
     static @NotNull BungeeListeners register(Plugin plugin, PnLibrary library, BungeeNetworkProxy network) {
-        BungeePlayerEvents playerEvents = new BungeePlayerEvents(library);
+        BungeePlayerEvents playerEvents = new BungeePlayerEvents(plugin, library);
         plugin.getProxy().getPluginManager().registerListener(plugin, playerEvents);
         return new BungeeListeners(plugin, playerEvents, network.listenFor(plugin));
     }

@@ -23,7 +23,9 @@ kotlin {
 dependencies {
     api(project(":modules:api"))
     compileOnly(kotlin("stdlib"))
+    compileOnly(libs.kotlinx.coroutines.core)
     testImplementation(kotlin("stdlib"))
+    testImplementation(libs.kotlinx.coroutines.core)
     testImplementation(libs.junit.jupiter)
     testImplementation(libs.mockito.core)
     testRuntimeOnly(libs.junit.launcher)

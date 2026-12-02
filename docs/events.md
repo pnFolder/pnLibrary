@@ -20,7 +20,9 @@
 
 ```kotlin
 class ShopPurchaseEvent(val buyer: OnlinePlayer, val price: Int) : ResultedEvent<ResultedEvent.ComponentResult>() {
-    override var result: ResultedEvent.ComponentResult = ResultedEvent.ComponentResult.allowed()
+    private var verdict = ResultedEvent.ComponentResult.allowed()
+    override fun getResult(): ResultedEvent.ComponentResult = verdict
+    override fun setResult(result: ResultedEvent.ComponentResult) { verdict = result }
 }
 ```
 
@@ -41,7 +43,7 @@ events.subscribe<ShopPurchaseEvent>(priority = EventPriority.HIGH) { event ->
 Цепочкой, если нужны параметры по одному:
 
 ```kotlin
-events.on<ShopPurchaseEvent>().priority(EventPriority.MONITOR).ignoreDenied().listen { log(it) }
+events.on(ShopPurchaseEvent::class.java).priority(EventPriority.MONITOR).ignoreDenied().listen { log(it) }
 ```
 
 Классом с аннотациями (метод принимает ровно одно событие и возвращает `Unit`/`void`):
@@ -70,6 +72,39 @@ if (!event.callEvent()) {
 - `callEvent()` возвращает `event.isAllowed`. Событие без результата всегда разрешено.
 - `callResult()` у `ResultedEvent` возвращает сам типизированный результат, если в нём больше данных, чем да/нет.
 - `denyReason` читается, только если результат `ComponentResult`.
+
+## Слушатель, которого событие ждёт
+
+Если нужно сходить в базу или в сеть, верните `CompletionStage`. Следующий по приоритету слушатель запустится, когда
+она завершится. Поток при этом не занят.
+
+```java
+events.subscribeAsync(PlayerLoginCheckEvent.class, event -> accounts.load(event.getUniqueId()));
+```
+
+С приоритетом: `events.on(PlayerLoginCheckEvent.class).priority(10).listenAsync(...)`. Метод с `@EventHandler` делает то
+же, если возвращает `CompletionStage`.
+
+В Kotlin (нужен `kotlinx-coroutines-core` 1.7 или новее):
+
+```kotlin
+events.subscribeSuspend<PlayerLoginCheckEvent> { event -> accounts.load(event.uniqueId) }
+```
+
+Правила:
+
+- Ждать можно только при `callEventAsync`. Обычный `callEvent` такого слушателя не запускает, считает это ошибкой.
+- Ограничения по времени нет, как на Velocity: завершайте `CompletionStage` в любом случае.
+- Ошибка пишется в лог, событие идёт дальше. Если при ошибке надо отказать, сделайте это сами (`exceptionally`).
+- Снятие подписки или закрытие модуля сразу отпускает ждущее событие.
+- После ожидания остальные слушатели выполняются на executor вызова (по умолчанию поток шины).
+- Кого ждут прямо сейчас: `/pn bus waiting`, кнопка «Сейчас ждут» в меню или `inspector.waiting()`.
+
+## Проверка входа
+
+`PlayerLoginCheckEvent` приходит до того, как игрока впустят, на Bukkit, BungeeCord и Velocity. Вход ждёт всех
+слушателей. Чтобы отказать, задайте `ResultedEvent.ComponentResult.denied(...)`. Событие публикуется, только пока на
+него кто-то подписан. Если саму проверку выполнить не удалось, игрок получает отказ.
 
 ## 4. Приоритеты
 

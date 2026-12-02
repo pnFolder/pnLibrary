@@ -4,6 +4,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.pnfolder.pnlibrary.api.events.Event;
 import org.pnfolder.pnlibrary.api.events.bus.EventScope;
+import org.pnfolder.pnlibrary.api.events.listener.AsyncEventListener;
+import org.pnfolder.pnlibrary.api.events.listener.EventHandler;
 import org.pnfolder.pnlibrary.api.events.listener.EventListenerRegistration;
 import org.pnfolder.pnlibrary.api.events.listener.EventSubscription;
 import org.pnfolder.pnlibrary.api.events.listener.Listener;
@@ -15,6 +17,7 @@ import org.pnfolder.pnlibrary.core.events.registration.ListenerRegistration;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executor;
@@ -89,11 +92,33 @@ final class PluginEventScope implements EventScope {
         return subscribe(eventType, priority, ignoreDenied, listener, listener.getClass().getName());
     }
 
+    @NotNull
+    @Override
+    public <E extends Event> EventSubscription subscribeAsync(
+            @NotNull Class<E> eventType, int priority, boolean ignoreDenied,
+            @NotNull AsyncEventListener<E> listener) {
+        Objects.requireNonNull(listener, "listener");
+        return add(eventType, priority, ignoreDenied, true,
+                event -> Objects.requireNonNull(listener.handle(event), "The listener returned no CompletionStage"),
+                listener.getClass().getName());
+    }
+
     private <E extends Event> EventSubscription subscribe(
             Class<E> eventType, int priority, boolean ignoreDenied, Consumer<E> listener, String source) {
+        Objects.requireNonNull(listener, "listener");
+        return add(eventType, priority, ignoreDenied, false, event -> {
+            listener.accept(event);
+            return null;
+        }, source);
+    }
+
+    // The internal listener may return null: that is how a plain listener says there is nothing to wait for.
+    private <E extends Event> EventSubscription add(
+            Class<E> eventType, int priority, boolean ignoreDenied, boolean waiting,
+            AsyncEventListener<E> listener, String source) {
         checkOpen();
         ListenerSubscription subscription = new ListenerSubscription(
-                dispatcher, this, eventType, priority, ignoreDenied, listener, dispatcher.nextOrder(), source);
+                dispatcher, this, eventType, priority, ignoreDenied, listener, waiting, dispatcher.nextOrder(), source);
         ownedSubscriptions.add(subscription);
         dispatcher.addSubscription(subscription);
         if (dispatcher.isClosed() || scopeClosed.get()) {
@@ -106,8 +131,15 @@ final class PluginEventScope implements EventScope {
     private EventSubscription subscribeHandler(final Listener listener, final EventHandlerInspector.Handler handler) {
         Class<Event> eventType = (Class<Event>) handler.getEventType();
         String source = listener.getClass().getName() + "#" + handler.getMethod().getName();
-        Consumer<Event> consumer = event -> handler.invoke(listener, event);
-        return subscribe(eventType, handler.getAnnotation().priority(), handler.getAnnotation().ignoreDenied(), consumer, source);
+        EventHandler annotation = handler.getAnnotation();
+        if (!handler.isWaiting()) {
+            Consumer<Event> consumer = event -> handler.invoke(listener, event);
+            return subscribe(eventType, annotation.priority(), annotation.ignoreDenied(), consumer, source);
+        }
+        return add(eventType, annotation.priority(), annotation.ignoreDenied(), true,
+                event -> Objects.requireNonNull((CompletionStage<?>) handler.invoke(listener, event),
+                        source + " returned no CompletionStage"),
+                source);
     }
 
     private void checkOpen() {

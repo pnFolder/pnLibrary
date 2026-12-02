@@ -10,7 +10,8 @@ import java.lang.annotation.Target;
  * Marks a method as an event handler.
  *
  * <p>The method must accept exactly one {@link org.pnfolder.pnlibrary.api.events.Event} parameter and return
- * {@code void}. It may use any visibility. Smaller numeric priorities run first.
+ * {@code void}, or a {@code CompletionStage} the event waits for (only in {@code callEventAsync}).
+ * It may use any visibility. Smaller numeric priorities run first.
  */
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)
