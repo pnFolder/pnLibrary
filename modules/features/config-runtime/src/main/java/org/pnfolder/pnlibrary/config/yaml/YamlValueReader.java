@@ -159,8 +159,17 @@ final class YamlValueReader {
         if (java.util.Collection.class.isAssignableFrom(rawType) && value instanceof List) {
             return convertCollection(targetType, rawType, (List<?>) value, path, annotations);
         }
+        // One line where a list of one-line values is expected: `on-join: Hello` is a list of one.
+        if (java.util.List.class.isAssignableFrom(rawType) && value instanceof String
+                && introspector.rawClass(typeArgument(targetType, 0, Object.class)).isAnnotationPresent(ConfigTextForm.class)) {
+            return convertCollection(targetType, rawType, Collections.singletonList(value), path, annotations);
+        }
         if (Map.class.isAssignableFrom(rawType) && value instanceof Map) {
             return convertMap(targetType, rawType, (Map<?, ?>) value, path);
+        }
+        // An Object slot keeps the plain maps and lists as read; Object has no fields to fill from a section.
+        if (rawType == Object.class) {
+            return value;
         }
         if (value instanceof Map) {
             return convertSection(rawType, (Map<?, ?>) value, current, path);

@@ -2,6 +2,8 @@ package org.pnfolder.pnlibrary.api.scenario.actions;
 
 import org.jetbrains.annotations.NotNull;
 import org.pnfolder.pnlibrary.api.config.ConfigPolymorphic;
+import org.pnfolder.pnlibrary.api.config.ConfigTextForm;
+import org.pnfolder.pnlibrary.api.scenario.actions.builtin.ActionTextForm;
 import org.pnfolder.pnlibrary.api.config.ConfigType;
 import org.pnfolder.pnlibrary.api.config.ConfigTypes;
 import org.pnfolder.pnlibrary.api.scenario.actions.builtin.MessageAction;
@@ -58,6 +60,7 @@ import org.pnfolder.pnlibrary.api.scenario.actions.builtin.RandomAction;
  * turned into a failure by the context.
  */
 @ConfigPolymorphic(discriminator = "type")
+@ConfigTextForm(ActionTextForm.class)
 @ConfigTypes({
         @ConfigType(type = MessageAction.class, name = "message", aliases = {"messages"}),
         @ConfigType(type = ActionBarAction.class, name = "actionbar", aliases = {"action-bar"}),

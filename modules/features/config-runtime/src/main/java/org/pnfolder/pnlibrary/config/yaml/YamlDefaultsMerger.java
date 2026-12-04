@@ -4,6 +4,7 @@ import org.pnfolder.pnlibrary.config.yaml.text.YamlText;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.regex.Pattern;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -18,6 +19,9 @@ import org.pnfolder.pnlibrary.api.config.MissingValuePolicy;
  * section with four spaces must not get a second copy of every key in it.
  */
 final class YamlDefaultsMerger {
+    private static final Pattern SECTION_LINE =
+            Pattern.compile("(\"[^\"]*\"|'[^']*'|[^\"'][^:]*(:(?!\\s|$)[^:]*)*):(\\s+&\\S+)?(\\s+#.*)?\\s*");
+
     private YamlDefaultsMerger() {
     }
 
@@ -221,12 +225,20 @@ final class YamlDefaultsMerger {
         for (YamlBlock block : blocks(lines, start, end, indent)) {
             YamlBlock located = block.withPath(copyWith(parent, block.key()));
             result.add(located);
-            Integer child = childIndent(lines, block);
+            Integer child = opensSection(lines.get(block.keyLine())) ? childIndent(lines, block) : null;
             if (child != null) {
                 result.addAll(collect(lines, block.keyLine() + 1, block.end(), child, located.path()));
             }
         }
         return result;
+    }
+
+    /**
+     * Only a key with nothing after the colon has nested keys. Deeper lines under a value are the rest of that value
+     * (a block or a wrapped string), and its colons, as in {@code <color:red>}, are not keys.
+     */
+    private static boolean opensSection(String line) {
+        return SECTION_LINE.matcher(YamlText.trim(line)).matches();
     }
 
     private static List<String> copyWith(List<String> parent, String key) {

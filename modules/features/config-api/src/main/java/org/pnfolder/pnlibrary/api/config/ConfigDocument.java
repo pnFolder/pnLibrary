@@ -91,6 +91,53 @@ public final class ConfigDocument {
     }
 
     /** Marks a path that does not exist, so that an existing {@code null} value stays distinguishable. */
+    /** The text at {@code path}, or {@code fallback} when there is nothing or a section there. */
+    @NotNull
+    public String getString(@NotNull String path, @NotNull String fallback) {
+        Object found = get(path);
+        return found == null || found instanceof Map || found instanceof List ? fallback : found.toString();
+    }
+
+    /** The text at {@code path}, written as one value or as a list; {@code fallback} when there is nothing there. */
+    @NotNull
+    public ConfigLines getLines(@NotNull String path, @NotNull String fallback) {
+        Object found = get(path);
+        return found == null || found instanceof Map ? ConfigLines.of(fallback) : ConfigLines.from(found);
+    }
+
+    /** The lines at {@code path}: a list gives its items, a single value gives one line, nothing gives none. */
+    @NotNull
+    public List<String> getStrings(@NotNull String path) {
+        Object found = get(path);
+        if (found == null || found instanceof Map) {
+            return Collections.emptyList();
+        }
+        List<String> lines = new ArrayList<>();
+        for (Object item : found instanceof List ? (List<?>) found : Collections.singletonList(found)) {
+            lines.add(String.valueOf(item));
+        }
+        return Collections.unmodifiableList(lines);
+    }
+
+    /** Every value that is not a section, by its dotted path, in file order. */
+    @NotNull
+    public Map<String, Object> flatten() {
+        Map<String, Object> out = new LinkedHashMap<>();
+        flatten("", root, out);
+        return Collections.unmodifiableMap(out);
+    }
+
+    private static void flatten(String prefix, Map<?, ?> section, Map<String, Object> out) {
+        for (Map.Entry<?, ?> entry : section.entrySet()) {
+            String path = prefix + entry.getKey();
+            if (entry.getValue() instanceof Map) {
+                flatten(path + ".", (Map<?, ?>) entry.getValue(), out);
+            } else {
+                out.put(path, immutableValue(entry.getValue()));
+            }
+        }
+    }
+
     private static final Object MISSING = new Object();
 
     private Object lookup(String path) {

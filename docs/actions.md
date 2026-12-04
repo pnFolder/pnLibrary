@@ -18,6 +18,23 @@
 val result = module.actions.execute(config.onBuy, player, values = mapOf("item" to "diamond"))
 ```
 
+## Короткая запись строкой
+
+Вместо объекта действие можно написать строкой. Обычная строка — сообщение в чат.
+
+```yaml
+on-join: '<green>Привет'          # одно действие
+on-login:
+  - '<green>Вы вошли'
+  - '[actionbar] <yellow>С возвращением'
+  - '[title] <green>Привет | <gray>{player}'
+  - '[sound] minecraft:entity.player.levelup 1 1.2'
+  - '[command] spawn {player}'
+  - { type: delay, after: 2s, then: ['Прошло две секунды'] }
+```
+
+Метки: `[message]`, `[actionbar]`, `[title] заголовок | подзаголовок`, `[sound] ключ [громкость] [тон]`, `[command]`. Другие скобки остаются частью сообщения. На Velocity звук слышат клиенты 1.19.3 и новее; на BungeeCord звука нет.
+
 ## Типы действий
 
 `message`, `actionbar`, `title`, `sound`, `command`, `log`, `effect`, `particle` — вывод и команды.

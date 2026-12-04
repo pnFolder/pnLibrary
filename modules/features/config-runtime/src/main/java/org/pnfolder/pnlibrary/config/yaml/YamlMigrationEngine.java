@@ -24,8 +24,7 @@ import org.yaml.snakeyaml.representer.Representer;
  */
 final class YamlMigrationEngine {
     private static final String VERSION_WARNING =
-            "# !!! DO NOT EDIT OR REMOVE THIS LINE: pnLibrary uses it to upgrade this file between versions. !!!\n"
-                    + "# !!! НЕ МЕНЯЙТЕ И НЕ УДАЛЯЙТЕ ЭТУ СТРОКУ: pnLibrary использует её для обновления файла между версиями. !!!\n";
+            "# Служебная строка pnLibrary: номер версии файла. Не меняйте.\n";
 
     private final Yaml yaml = createYaml();
 
@@ -133,6 +132,9 @@ final class YamlMigrationEngine {
     /** Prepends the warning and the version marker of {@code steps} to {@code content}. */
     @NotNull
     String stampDefaults(@NotNull String content, @NotNull ConfigSteps<?> steps) {
+        if (steps.getLatestVersion() <= ConfigSteps.BASE_VERSION) {
+            return content;
+        }
         return VERSION_WARNING + ConfigSteps.VERSION_KEY + ": " + steps.getLatestVersion() + "\n" + content;
     }
 }

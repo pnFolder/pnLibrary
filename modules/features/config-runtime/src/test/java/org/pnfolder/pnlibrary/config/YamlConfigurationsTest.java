@@ -102,13 +102,11 @@ class YamlConfigurationsTest {
     }
 
     @Test
-    void everyNewFileCarriesAVersionMarkerWithABilingualWarning() throws IOException {
+    void aFileWithoutMigrationsCarriesNoVersionMarker() throws IOException {
         try (YamlConfigurations service = service()) {
             scope(service).yaml("settings.yml", ServiceSettings.class, ServiceSettings::new).load();
             String text = read("settings.yml");
-            assertTrue(text.contains("_config-version: 1"), text);
-            assertTrue(text.contains("DO NOT EDIT OR REMOVE"), text);
-            assertTrue(text.contains("НЕ МЕНЯЙТЕ И НЕ УДАЛЯЙТЕ"), text);
+            assertFalse(text.contains("_config-version"), text);
         }
     }
 
@@ -149,7 +147,7 @@ class YamlConfigurationsTest {
     }
 
     @Test
-    void administratorCommentsSurviveReloadAndAMissingMarkerIsAdded() throws IOException {
+    void administratorCommentsSurviveReloadAndNoMarkerIsAdded() throws IOException {
         write("settings.yml", "# my note\nretries: 4\nname: custom\n");
         try (YamlConfigurations service = service()) {
             ManagedConfig<ServiceSettings> config = scope(service).yaml("settings.yml", ServiceSettings.class, ServiceSettings::new);
@@ -157,7 +155,7 @@ class YamlConfigurationsTest {
             config.reload();
             String text = read("settings.yml");
             assertTrue(text.contains("# my note"), text);
-            assertTrue(text.contains("_config-version: 1"), text);
+            assertFalse(text.contains("_config-version"), text);
             assertEquals(4, config.getValue().retries);
         }
     }

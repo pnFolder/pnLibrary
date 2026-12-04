@@ -2826,6 +2826,13 @@ public final class org/pnfolder/pnlibrary/api/scenario/actions/builtin/ActionBar
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class org/pnfolder/pnlibrary/api/scenario/actions/builtin/ActionTextForm : org/pnfolder/pnlibrary/api/config/ConfigTextParser {
+	public fun <init> ()V
+	public static fun parse (Ljava/lang/String;)Lorg/pnfolder/pnlibrary/api/scenario/actions/Action;
+	public synthetic fun parse (Ljava/lang/String;Lorg/pnfolder/pnlibrary/api/config/ConfigSerializationContext;)Ljava/lang/Object;
+	public fun parse (Ljava/lang/String;Lorg/pnfolder/pnlibrary/api/config/ConfigSerializationContext;)Lorg/pnfolder/pnlibrary/api/scenario/actions/Action;
+}
+
 public final class org/pnfolder/pnlibrary/api/scenario/actions/builtin/AttemptAction : org/pnfolder/pnlibrary/api/scenario/actions/Action {
 	public fun <init> ()V
 	public fun <init> (Ljava/util/List;)V

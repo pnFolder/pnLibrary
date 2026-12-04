@@ -111,7 +111,11 @@ public abstract interface annotation class org/pnfolder/pnlibrary/api/config/Con
 public final class org/pnfolder/pnlibrary/api/config/ConfigDocument {
 	public fun <init> (Ljava/util/Map;)V
 	public fun contains (Ljava/lang/String;)Z
+	public fun flatten ()Ljava/util/Map;
 	public fun get (Ljava/lang/String;)Ljava/lang/Object;
+	public fun getLines (Ljava/lang/String;Ljava/lang/String;)Lorg/pnfolder/pnlibrary/api/config/ConfigLines;
+	public fun getString (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public fun getStrings (Ljava/lang/String;)Ljava/util/List;
 	public fun move (Ljava/lang/String;Ljava/lang/String;)Lorg/pnfolder/pnlibrary/api/config/ConfigDocument;
 	public fun remove (Ljava/lang/String;)Ljava/lang/Object;
 	public fun rename (Ljava/lang/String;Ljava/lang/String;)Lorg/pnfolder/pnlibrary/api/config/ConfigDocument;
@@ -198,6 +202,19 @@ public final class org/pnfolder/pnlibrary/api/config/ConfigInfo {
 
 public abstract interface annotation class org/pnfolder/pnlibrary/api/config/ConfigKey : java/lang/annotation/Annotation {
 	public abstract fun value ()Ljava/lang/String;
+}
+
+public final class org/pnfolder/pnlibrary/api/config/ConfigLines {
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun from (Ljava/lang/Object;)Lorg/pnfolder/pnlibrary/api/config/ConfigLines;
+	public fun hashCode ()I
+	public fun isEmpty ()Z
+	public fun joined ()Ljava/lang/String;
+	public fun lines ()Ljava/util/List;
+	public fun map (Ljava/util/function/UnaryOperator;)Lorg/pnfolder/pnlibrary/api/config/ConfigLines;
+	public static fun of ([Ljava/lang/String;)Lorg/pnfolder/pnlibrary/api/config/ConfigLines;
+	public fun toString ()Ljava/lang/String;
+	public fun toYaml ()Ljava/lang/Object;
 }
 
 public final class org/pnfolder/pnlibrary/api/config/ConfigLoadResult {

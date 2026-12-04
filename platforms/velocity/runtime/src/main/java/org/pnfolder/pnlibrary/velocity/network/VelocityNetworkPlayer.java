@@ -102,7 +102,8 @@ public final class VelocityNetworkPlayer implements NetworkPlayer {
 
     @Override
     public void playSound(@NotNull Sound sound) {
-        player.playSound(sound);
+        // Velocity ignores a sound without an emitter; "from the player" works for 1.19.3+ clients.
+        player.playSound(sound, Sound.Emitter.self());
     }
 
     @Override

@@ -103,11 +103,10 @@ class YamlMigrationEngineTest {
     }
 
     @Test
-    void anEmptyFileGetsOnlyTheMarker() {
+    void anEmptyFileWithoutStepsStaysEmpty() {
         YamlMigrationEngine.Result result = engine.migrate("", ConfigSteps.NONE);
 
-        assertTrue(result.getContent().endsWith("_config-version: " + ConfigSteps.NONE.getLatestVersion() + "\n"),
-                result.getContent());
+        assertEquals("", result.getContent());
         assertTrue(result.getApplied().isEmpty());
     }
 

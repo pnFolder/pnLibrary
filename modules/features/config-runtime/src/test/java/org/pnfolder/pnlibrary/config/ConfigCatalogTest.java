@@ -433,7 +433,14 @@ class ConfigCatalogTest {
         write("essentials", "config.yml", "awards:\n  - type: money\n    amount: 3\n");
         try (YamlConfigurations service = newService()) {
             ManagedConfig<AwardsFile> config = awards(scope(service, "quests"), "essentials/config.yml",
-                    ConfigOptions.builder().root(ConfigRoot.PLUGINS).backups(false).build());
+                    ConfigOptions.builder().root(ConfigRoot.PLUGINS).backups(false)
+                            .migrations(new org.pnfolder.pnlibrary.api.config.ConfigSteps<AwardsFile>() {
+                                {
+                                    // A versioned file gets its marker written, which is the rewrite under test.
+                                    version(2, changes -> {
+                                    });
+                                }
+                            }).build());
 
             assertEquals(new MoneyAward(3), config.loadValue().awards.get(0));
             List<String> backups = new ArrayList<>();

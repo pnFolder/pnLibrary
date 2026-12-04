@@ -95,6 +95,8 @@ public final class AnnotatedYamlCodec<T> implements ConfigCodec<T>, ConfigSchema
         options.setIndicatorIndent(2);
         options.setIndentWithIndicator(true);
         options.setWidth(120);
+        // Перенесённую строку в кавычках построчное слияние с файлом пользователя разрывает.
+        options.setSplitLines(false);
         return new Yaml(new SafeConstructor(new LoaderOptions()), new Representer(options), options);
     }
 
