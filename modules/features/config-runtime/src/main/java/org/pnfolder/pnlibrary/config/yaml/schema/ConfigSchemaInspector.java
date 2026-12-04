@@ -58,7 +58,8 @@ public final class ConfigSchemaInspector {
             if (comment != null) {
                 comments.addAll(Arrays.asList(comment.value()));
             }
-            if (field.getType().isEnum()) {
+            // A field the author explained keeps only that explanation, in the author's language.
+            if (comment == null && field.getType().isEnum()) {
                 comments.add("Allowed values: " + enumDescription(field.getType()) + ". Default: " + (value == null ? "null" : value) + ".");
             }
             Map<String, YamlFieldMetadata> children = isNestedObject(field)
