@@ -2,6 +2,7 @@ package org.pnfolder.pnlibrary.api.audience;
 
 import java.util.Locale;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.kyori.adventure.audience.Audience;
@@ -54,6 +55,15 @@ public final class AudienceExtensions {
         return checker != null && checker.test(permission);
     }
 
+    /**
+     * What the platform says about {@code permission}: granted, denied, or {@code NOT_SET} when nobody decided.
+     * Platforms that cannot tell "denied" from "not set" answer only {@code TRUE} or {@code FALSE}.
+     */
+    public static @NotNull TriState permissionValue(@NotNull Audience audience, @NotNull String permission) {
+        PermissionChecker checker = audience.get(PermissionChecker.POINTER).orElse(null);
+        return checker == null ? TriState.NOT_SET : checker.value(permission);
+    }
+
     /** The name shown to others, the nickname on platforms that have one; falls back to {@link #name(Audience)}. */
     public static @NotNull Component displayName(@NotNull Audience audience) {
         Component displayName = audience.get(Identity.DISPLAY_NAME).orElse(null);
@@ -82,7 +92,24 @@ public final class AudienceExtensions {
     /** The same with a name that is read when asked for, for senders whose name can change. */
     public static @NotNull Pointers senderPointers(@NotNull Supplier<String> name, @Nullable UUID uniqueId,
                                                    @NotNull Predicate<String> permission) {
+        return pointers(name, uniqueId, node -> permission.test(node) ? TriState.TRUE : TriState.NOT_SET).build();
+    }
+
+    /** Like {@code senderPointers}, for platforms that tell "not set" from "denied" (Velocity, Bukkit). */
+    public static @NotNull Pointers senderPointersTri(@NotNull Supplier<String> name, @Nullable UUID uniqueId,
+                                                      @NotNull Function<String, TriState> permission) {
         return pointers(name, uniqueId, permission).build();
+    }
+
+    /** Like {@code playerPointers}, for platforms that tell "not set" from "denied". */
+    public static @NotNull Pointers playerPointersTri(@NotNull Supplier<String> name, @NotNull UUID uniqueId,
+                                                      @NotNull Supplier<Component> displayName,
+                                                      @NotNull Supplier<Locale> locale,
+                                                      @NotNull Function<String, TriState> permission) {
+        Pointers.Builder builder = pointers(name, uniqueId, permission);
+        builder.withDynamic(Identity.DISPLAY_NAME, displayName);
+        builder.withDynamic(Identity.LOCALE, locale);
+        return builder.build();
     }
 
     /** The same with a name that is read when asked for and no UUID. */
@@ -98,20 +125,17 @@ public final class AudienceExtensions {
                                                    @NotNull Supplier<Component> displayName,
                                                    @NotNull Supplier<Locale> locale,
                                                    @NotNull Predicate<String> permission) {
-        Pointers.Builder builder = pointers(name, uniqueId, permission);
-        builder.withDynamic(Identity.DISPLAY_NAME, displayName);
-        builder.withDynamic(Identity.LOCALE, locale);
-        return builder.build();
+        return playerPointersTri(name, uniqueId, displayName, locale, node -> permission.test(node) ? TriState.TRUE : TriState.NOT_SET);
     }
 
     private static Pointers.Builder pointers(Supplier<String> name, @Nullable UUID uniqueId,
-                                             Predicate<String> permission) {
+                                             Function<String, TriState> permission) {
         Pointers.Builder builder = Pointers.builder();
         builder.withDynamic(Identity.NAME, name);
         if (uniqueId != null) {
             builder.withStatic(Identity.UUID, uniqueId);
         }
-        builder.withStatic(PermissionChecker.POINTER, (PermissionChecker) node -> TriState.byBoolean(permission.test(node)));
+        builder.withStatic(PermissionChecker.POINTER, (PermissionChecker) permission::apply);
         return builder;
     }
 

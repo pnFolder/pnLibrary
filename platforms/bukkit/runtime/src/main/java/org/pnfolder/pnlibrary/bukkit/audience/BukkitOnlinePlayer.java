@@ -61,8 +61,10 @@ final class BukkitOnlinePlayer implements OnlinePlayer {
     @Override
     @SuppressWarnings("deprecation")
     public Pointers pointers() {
-        return AudienceExtensions.playerPointers(player::getName, player.getUniqueId(),
-            () -> LEGACY.deserialize(player.getDisplayName()), this::clientLocale, player::hasPermission);
+        return AudienceExtensions.playerPointersTri(player::getName, player.getUniqueId(),
+            () -> LEGACY.deserialize(player.getDisplayName()), this::clientLocale,
+            node -> player.isPermissionSet(node) ? net.kyori.adventure.util.TriState.byBoolean(player.hasPermission(node))
+                : net.kyori.adventure.util.TriState.NOT_SET);
     }
 
     // Player.getLocale exists since 1.12 and the runtime is built against 1.8, so it is looked up once by name.

@@ -73,7 +73,8 @@ public final class BukkitAudienceAdapter implements PlatformAudienceAdapter {
         @NotNull
         @Override
         public Pointers pointers() {
-            return AudienceExtensions.senderPointers(sender.getName(), sender::hasPermission);
+            return AudienceExtensions.senderPointersTri(sender::getName, null, node -> sender.isPermissionSet(node)
+                ? net.kyori.adventure.util.TriState.byBoolean(sender.hasPermission(node)) : net.kyori.adventure.util.TriState.NOT_SET);
         }
 
         @Override

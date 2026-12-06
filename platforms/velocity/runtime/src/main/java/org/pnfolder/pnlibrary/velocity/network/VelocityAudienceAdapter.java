@@ -74,7 +74,7 @@ public final class VelocityAudienceAdapter implements PlatformAudienceAdapter {
             @Override
             public Pointers pointers() {
                 String name = source instanceof ConsoleCommandSource ? "Console" : source.toString();
-                return AudienceExtensions.senderPointers(name, source::hasPermission);
+                return AudienceExtensions.senderPointersTri(() -> name, null, VelocityPermissions.value(source));
             }
         };
     }

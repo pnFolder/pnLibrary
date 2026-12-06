@@ -63,7 +63,8 @@ final class YamlValueWriter {
             return value;
         }
         if (value instanceof Enum) {
-            return ((Enum<?>) value).name();
+            // Остаётся константой: имя без кавычек пишет PlainEnumRepresenter, а не обычная строка.
+            return value;
         }
         if (value instanceof Iterable) {
             return writeList((Iterable<?>) value, declaredType, path, annotations);

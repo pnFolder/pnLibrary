@@ -97,7 +97,19 @@ public final class AnnotatedYamlCodec<T> implements ConfigCodec<T>, ConfigSchema
         options.setWidth(120);
         // Перенесённую строку в кавычках построчное слияние с файлом пользователя разрывает.
         options.setSplitLines(false);
-        return new Yaml(new SafeConstructor(new LoaderOptions()), new Representer(options), options);
+        return new Yaml(new SafeConstructor(new LoaderOptions()), new PlainEnumRepresenter(options), options);
+    }
+
+    /** Имя константы enum пишется как есть: {@code TRUE} и {@code FALSE} без кавычек, как и {@code PERMISSION}. */
+    private static final class PlainEnumRepresenter extends Representer {
+        PlainEnumRepresenter(DumperOptions options) {
+            super(options);
+            this.multiRepresenters.put(Enum.class, data -> {
+                String name = ((Enum<?>) data).name();
+                boolean bool = name.equals("TRUE") || name.equals("FALSE");
+                return representScalar(bool ? org.yaml.snakeyaml.nodes.Tag.BOOL : org.yaml.snakeyaml.nodes.Tag.STR, name);
+            });
+        }
     }
 
     @Override

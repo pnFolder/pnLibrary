@@ -82,12 +82,12 @@ public final class VelocityNetworkPlayer implements NetworkPlayer {
     @NotNull
     @Override
     public Pointers pointers() {
-        return AudienceExtensions.playerPointers(
+        return AudienceExtensions.playerPointersTri(
                 player::getUsername,
                 player.getUniqueId(),
                 () -> Component.text(player.getUsername()),
                 player::getEffectiveLocale,
-                player::hasPermission);
+                VelocityPermissions.value(player));
     }
 
     @Override
