@@ -3,6 +3,59 @@
   "product": "pnlibrary",
   "releases": [
     {
+      "version": "0.1.0-dev.14",
+      "channel": "dev",
+      "description": "Конфиги: разделы и строки, время в неделях, месяцах и годах, обновление комментариев (CommentPolicy.UPDATE), enum без кавычек. Права Access (FALSE/TRUE/PERMISSION), имя игрока и права на Velocity и Bukkit, звук на Velocity. Свои консольные карточки для плагинов и ждущие слушатели событий.",
+      "changelogUrl": "https://github.com/pnFolder/pnLibrary/blob/main/.pnlibrary/changelogs/0.1.0-dev.14.md",
+      "publishedAt": "2026-12-09T23:38:07Z",
+      "api": {
+        "minimum": 3,
+        "maximum": 3
+      },
+      "artifacts": [
+        {
+          "file": "pnLibrary-0.1.0-dev.14-bukkit-java8.jar",
+          "platform": "BUKKIT",
+          "java": {
+            "minimum": 8
+          },
+          "url": "https://github.com/pnFolder/pnLibrary/releases/download/v0.1.0-dev.14/pnLibrary-0.1.0-dev.14-bukkit-java8.jar",
+          "sha256": "baf74e82c469cfa0c4e01958b28863cbba3fceabd6fa8073437ff572d422a660",
+          "size": 5969528
+        },
+        {
+          "file": "pnLibrary-0.1.0-dev.14-bungeecord-java8.jar",
+          "platform": "BUNGEECORD",
+          "java": {
+            "minimum": 8
+          },
+          "url": "https://github.com/pnFolder/pnLibrary/releases/download/v0.1.0-dev.14/pnLibrary-0.1.0-dev.14-bungeecord-java8.jar",
+          "sha256": "2804da60f6ceedbf7722b4eb7ad12391aba9a925b40d0661f88a3a73e85510c8",
+          "size": 5534155
+        },
+        {
+          "file": "pnLibrary-0.1.0-dev.14-velocity-java17.jar",
+          "platform": "VELOCITY",
+          "java": {
+            "minimum": 17
+          },
+          "url": "https://github.com/pnFolder/pnLibrary/releases/download/v0.1.0-dev.14/pnLibrary-0.1.0-dev.14-velocity-java17.jar",
+          "sha256": "ba458cc94b86344e755e1516428566c32dd3c7e9871e4dac3a0c30277b4d6b2b",
+          "size": 5361829
+        },
+        {
+          "file": "pnLibrary-0.1.0-dev.14-universal.jar",
+          "platform": "UNIVERSAL",
+          "java": {
+            "minimum": 8
+          },
+          "url": "https://github.com/pnFolder/pnLibrary/releases/download/v0.1.0-dev.14/pnLibrary-0.1.0-dev.14-universal.jar",
+          "sha256": "c0b714ce1895628bda0a5f35749418e466609bb8150a7b3ae6bd4e9d8399133d",
+          "size": 4940942
+        }
+      ]
+    },
+    {
       "version": "0.1.0-dev.13",
       "channel": "dev",
       "description": "Конфиги: элементы YAML-списков пишутся с отступом под ключом.",
