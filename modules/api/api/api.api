@@ -1,3 +1,13 @@
+public final class org/pnfolder/pnlibrary/api/audience/Access : java/lang/Enum {
+	public static final field FALSE Lorg/pnfolder/pnlibrary/api/audience/Access;
+	public static final field PERMISSION Lorg/pnfolder/pnlibrary/api/audience/Access;
+	public static final field TRUE Lorg/pnfolder/pnlibrary/api/audience/Access;
+	public fun allows (Lnet/kyori/adventure/audience/Audience;Ljava/lang/String;)Z
+	public fun allows (Lnet/kyori/adventure/util/TriState;)Z
+	public static fun valueOf (Ljava/lang/String;)Lorg/pnfolder/pnlibrary/api/audience/Access;
+	public static fun values ()[Lorg/pnfolder/pnlibrary/api/audience/Access;
+}
+
 public final class org/pnfolder/pnlibrary/api/audience/AudienceExtensions {
 	public static fun displayName (Lnet/kyori/adventure/audience/Audience;)Lnet/kyori/adventure/text/Component;
 	public static fun dynamicAudience (Ljava/util/function/Supplier;)Lnet/kyori/adventure/audience/Audience;
@@ -7,11 +17,14 @@ public final class org/pnfolder/pnlibrary/api/audience/AudienceExtensions {
 	public static fun isPlayer (Lnet/kyori/adventure/audience/Audience;)Z
 	public static fun locale (Lnet/kyori/adventure/audience/Audience;)Ljava/util/Locale;
 	public static fun name (Lnet/kyori/adventure/audience/Audience;)Ljava/lang/String;
+	public static fun permissionValue (Lnet/kyori/adventure/audience/Audience;Ljava/lang/String;)Lnet/kyori/adventure/util/TriState;
 	public static fun playerPointers (Ljava/util/function/Supplier;Ljava/util/UUID;Ljava/util/function/Supplier;Ljava/util/function/Supplier;Ljava/util/function/Predicate;)Lnet/kyori/adventure/pointer/Pointers;
+	public static fun playerPointersTri (Ljava/util/function/Supplier;Ljava/util/UUID;Ljava/util/function/Supplier;Ljava/util/function/Supplier;Ljava/util/function/Function;)Lnet/kyori/adventure/pointer/Pointers;
 	public static fun senderPointers (Ljava/lang/String;Ljava/util/UUID;Ljava/util/function/Predicate;)Lnet/kyori/adventure/pointer/Pointers;
 	public static fun senderPointers (Ljava/lang/String;Ljava/util/function/Predicate;)Lnet/kyori/adventure/pointer/Pointers;
 	public static fun senderPointers (Ljava/util/function/Supplier;Ljava/util/UUID;Ljava/util/function/Predicate;)Lnet/kyori/adventure/pointer/Pointers;
 	public static fun senderPointers (Ljava/util/function/Supplier;Ljava/util/function/Predicate;)Lnet/kyori/adventure/pointer/Pointers;
+	public static fun senderPointersTri (Ljava/util/function/Supplier;Ljava/util/UUID;Ljava/util/function/Function;)Lnet/kyori/adventure/pointer/Pointers;
 }
 
 public abstract interface class org/pnfolder/pnlibrary/api/audience/Audiences : net/kyori/adventure/audience/ForwardingAudience {

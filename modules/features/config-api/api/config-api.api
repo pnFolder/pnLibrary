@@ -15,6 +15,7 @@ public abstract interface annotation class org/pnfolder/pnlibrary/api/config/Bac
 public final class org/pnfolder/pnlibrary/api/config/CommentPolicy : java/lang/Enum {
 	public static final field ADD_MISSING Lorg/pnfolder/pnlibrary/api/config/CommentPolicy;
 	public static final field PRESERVE Lorg/pnfolder/pnlibrary/api/config/CommentPolicy;
+	public static final field UPDATE Lorg/pnfolder/pnlibrary/api/config/CommentPolicy;
 	public static fun valueOf (Ljava/lang/String;)Lorg/pnfolder/pnlibrary/api/config/CommentPolicy;
 	public static fun values ()[Lorg/pnfolder/pnlibrary/api/config/CommentPolicy;
 }

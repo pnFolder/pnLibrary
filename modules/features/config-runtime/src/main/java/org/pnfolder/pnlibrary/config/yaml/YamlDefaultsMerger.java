@@ -96,14 +96,14 @@ final class YamlDefaultsMerger {
         List<String> added = values == MissingValuePolicy.ADD
                 ? addMissing(target, source, candidates) : Collections.emptyList();
         List<String> commented = Collections.emptyList();
-        if (comments == CommentPolicy.ADD_MISSING) {
+        if (comments != CommentPolicy.PRESERVE) {
             List<YamlBlock> remaining = new ArrayList<>();
             for (YamlBlock candidate : candidates) {
                 if (!added.contains(candidate.dotted())) {
                     remaining.add(candidate);
                 }
             }
-            commented = addComments(target, source, remaining);
+            commented = addComments(target, source, remaining, comments == CommentPolicy.UPDATE);
         }
         return new Result(YamlText.trimEnd(String.join("\n", target)) + "\n", added, commented);
     }
@@ -148,7 +148,8 @@ final class YamlDefaultsMerger {
         return added;
     }
 
-    private static List<String> addComments(List<String> target, List<String> source, List<YamlBlock> candidates) {
+    private static List<String> addComments(List<String> target, List<String> source, List<YamlBlock> candidates,
+                                            boolean update) {
         List<String> commented = new ArrayList<>();
         for (YamlBlock candidate : candidates) {
             List<String> sourceComments = comments(source.subList(candidate.start(), candidate.keyLine()));
@@ -156,13 +157,50 @@ final class YamlDefaultsMerger {
                 continue;
             }
             YamlBlock existing = find(target, candidate.path());
-            if (existing == null || !comments(target.subList(existing.start(), existing.keyLine())).isEmpty()) {
+            if (existing == null) {
                 continue;
             }
-            target.addAll(existing.keyLine(), reindent(sourceComments, candidate.indent(), existing.indent()));
+            List<String> present = comments(target.subList(existing.start(), existing.keyLine()));
+            if (present.isEmpty()) {
+                target.addAll(existing.keyLine(), reindent(sourceComments, candidate.indent(), existing.indent()));
+            } else if (update && !trimmed(withoutNotes(present)).equals(trimmed(sourceComments))) {
+                // From the first comment to the key, so the blank line between a file header and the key survives.
+                List<String> block = source.subList(firstComment(source, candidate.start()), candidate.keyLine());
+                List<String> old = target.subList(firstComment(target, existing.start()), existing.keyLine());
+                List<String> notes = new ArrayList<>(comments(old));
+                notes.removeAll(withoutNotes(notes));
+                old.clear();
+                old.addAll(reindent(block, candidate.indent(), existing.indent()));
+                old.addAll(notes);
+            } else {
+                continue;
+            }
             commented.add(candidate.dotted());
         }
         return commented;
+    }
+
+    private static int firstComment(List<String> lines, int from) {
+        int index = from;
+        while (!isComment(lines.get(index))) {
+            index++;
+        }
+        return index;
+    }
+
+    /** Drops the administrator's own notes, marked with {@code ##}: {@link CommentPolicy#UPDATE} never rewrites them. */
+    private static List<String> withoutNotes(List<String> lines) {
+        List<String> result = new ArrayList<>(lines);
+        result.removeIf(line -> YamlText.trimStart(line).startsWith("##"));
+        return result;
+    }
+
+    private static List<String> trimmed(List<String> lines) {
+        List<String> result = new ArrayList<>();
+        for (String line : lines) {
+            result.add(YamlText.trim(line));
+        }
+        return result;
     }
 
     private static List<String> comments(List<String> lines) {
