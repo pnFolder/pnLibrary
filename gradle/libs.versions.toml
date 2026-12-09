@@ -1,5 +1,5 @@
 [versions]
-kotlin                  = "2.1.21"
+kotlin                  = "2.5.0"
 shadow                  = "9.6.1"
 mavenPublish            = "0.35.0"
 gson                    = "2.11.0"
@@ -31,7 +31,7 @@ postgresql-jdbc           = { module = "org.postgresql:postgresql",             
 jetbrains-annotations    = { module = "org.jetbrains:annotations",                              version = "24.1.0"                     }
 gson                      = { module = "com.google.code.gson:gson",                              version.ref = "gson"                   }
 snakeyaml                 = { module = "org.yaml:snakeyaml",                                     version.ref = "snakeyaml"              }
-kotlinx-coroutines-core   = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm", version = "1.8.0" }
+kotlinx-coroutines-core   = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm", version = "1.11.0" }
 junit-jupiter             = { module = "org.junit.jupiter:junit-jupiter",                        version.ref = "junit"                  }
 junit-launcher            = { module = "org.junit.platform:junit-platform-launcher",             version = "1.11.4"                     }
 mockito-core              = { module = "org.mockito:mockito-core",                               version.ref = "mockito"                }
