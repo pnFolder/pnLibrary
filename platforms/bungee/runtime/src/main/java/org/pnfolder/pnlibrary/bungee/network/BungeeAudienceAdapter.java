@@ -75,7 +75,7 @@ public final class BungeeAudienceAdapter implements PlatformAudienceAdapter {
 
             @Override
             public void sendMessage(@NotNull Component message) {
-                sender.sendMessage(TextComponent.fromLegacyText(LEGACY.serialize(message)));
+                sender.sendMessage(BungeeComponents.of(sender, message));
             }
 
             @Override

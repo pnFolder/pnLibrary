@@ -22,6 +22,7 @@ public final class BungeeAdventureTransport {
 
     /** Releases bossbar subscriptions and platform listeners together with the library. */
     public static synchronized void close() {
+        BungeeBossBars.close();
         try { if (audiences != null) audiences.close(); }
         finally { audiences = null; owner = null; }
     }

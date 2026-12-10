@@ -3,7 +3,13 @@ package org.pnfolder.pnlibrary.loader;
 import net.byteflux.libby.Library;
 import net.byteflux.libby.LibraryManager;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 /**
  * Loads the libraries a light pnLibrary JAR does not pack, through Libby.
@@ -17,6 +23,12 @@ import java.util.function.Function;
  */
 public final class LibraryLoader {
     private static final String PROBE = "net.kyori.adventure.text.minimessage.MiniMessage";
+    // BungeeCord shows one plugin's classes to another, so MiniMessage packed by a consumer says nothing about the bridge.
+    private static final String BUNGEE_BRIDGE_ARTIFACT = "adventure-platform-bungeecord";
+    private static final String BUNGEE_BRIDGE = "net.kyori.adventure.platform.bungeecord.BungeeAudiences";
+    // One class of each library another plugin may already show on BungeeCord (PacketEvents packs Adventure itself).
+    // A second copy of such a library breaks linking between plugins, so it is not downloaded.
+    private static final Map<String, String> SHARED = shared();
     // 3.26 is the last ECJ that runs on Java 8; the newer one needs Java 17.
     private static final int MODERN_COMPILER_JAVA = 17;
 
@@ -27,12 +39,12 @@ public final class LibraryLoader {
     }
 
     /**
-     * Loads {@code libraries} as {@code settings} say, unless Adventure is already visible to {@code loader}.
+     * Loads {@code libraries} as {@code settings} say, unless Adventure, with the platform bridge the list names, is already visible to {@code loader}.
      * @throws LibraryLoadException if a library cannot be loaded after every attempt
      */
     public static void load(LibraryManager manager, ClassLoader loader, LibrarySettings settings, Library... libraries) {
         optional = new OptionalLoader(manager, settings);
-        if (present(loader, PROBE)) {
+        if (complete(name -> present(loader, name), libraries)) {
             return;
         }
         for (String repository : settings.repositories()) {
@@ -44,7 +56,7 @@ public final class LibraryLoader {
         for (String fallback : settings.fallbacks()) {
             manager.addRepository(fallback);
         }
-        for (Library library : libraries) {
+        for (Library library : missing(name -> present(loader, name), libraries)) {
             loadWithRetry(manager, library, settings.attempts());
         }
     }
@@ -155,6 +167,49 @@ public final class LibraryLoader {
             }
         }
         throw new LibraryLoadException(library, attempts, last);
+    }
+
+    /** On BungeeCord the libraries no other plugin shows yet; on every other platform all of them. */
+    static List<Library> missing(Predicate<String> visible, Library... libraries) {
+        List<Library> result = new ArrayList<>(Arrays.asList(libraries));
+        if (result.stream().anyMatch(library -> BUNGEE_BRIDGE_ARTIFACT.equals(library.getArtifactId()))) {
+            result.removeIf(library -> {
+                String marker = SHARED.get(library.getArtifactId());
+                return marker != null && visible.test(marker);
+            });
+        }
+        return result;
+    }
+
+    private static Map<String, String> shared() {
+        Map<String, String> classes = new HashMap<>();
+        String adventure = "net.kyori.adventure.";
+        String serializer = adventure + "text.serializer.";
+        classes.put("adventure-api", adventure + "audience.Audience");
+        classes.put("adventure-key", adventure + "key.Key");
+        classes.put("adventure-nbt", adventure + "nbt.CompoundBinaryTag");
+        classes.put("adventure-text-minimessage", PROBE);
+        classes.put("adventure-text-serializer-commons", serializer + "commons.ComponentTreeConstants");
+        classes.put("adventure-text-serializer-gson", serializer + "gson.GsonComponentSerializer");
+        classes.put("adventure-text-serializer-json", serializer + "json.JSONComponentSerializer");
+        classes.put("adventure-text-serializer-legacy", serializer + "legacy.LegacyComponentSerializer");
+        classes.put("adventure-text-serializer-plain", serializer + "plain.PlainTextComponentSerializer");
+        classes.put("examination-api", "net.kyori.examination.Examinable");
+        classes.put("examination-string", "net.kyori.examination.string.StringExaminer");
+        classes.put("option", "net.kyori.option.Option");
+        return classes;
+    }
+
+    static boolean complete(Predicate<String> visible, Library... libraries) {
+        if (!visible.test(PROBE)) {
+            return false;
+        }
+        for (Library library : libraries) {
+            if (BUNGEE_BRIDGE_ARTIFACT.equals(library.getArtifactId())) {
+                return visible.test(BUNGEE_BRIDGE);
+            }
+        }
+        return true;
     }
 
     private static boolean present(ClassLoader loader, String name) {

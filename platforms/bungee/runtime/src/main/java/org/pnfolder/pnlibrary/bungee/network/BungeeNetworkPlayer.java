@@ -116,22 +116,26 @@ public final class BungeeNetworkPlayer implements NetworkPlayer {
 
     @Override
     public void sendMessage(@NotNull Component message) {
-        player.sendMessage(TextComponent.fromLegacyText(LEGACY.serialize(message)));
+        player.sendMessage(BungeeComponents.of(player, message));
     }
 
     @Override
     public void sendActionBar(@NotNull Component message) {
-        player.sendMessage(ChatMessageType.ACTION_BAR, TextComponent.fromLegacyText(LEGACY.serialize(message)));
+        player.sendMessage(ChatMessageType.ACTION_BAR, BungeeComponents.of(player, message));
     }
 
     @Override
     public void disconnect(@NotNull Component reason) {
-        player.disconnect(TextComponent.fromLegacyText(LEGACY.serialize(reason)));
+        player.disconnect(BungeeComponents.of(player, reason));
     }
     @Override public void clearTitle() { audience().clearTitle(); }
     @Override public void resetTitle() { audience().resetTitle(); }
-    @Override public void showBossBar(@NotNull net.kyori.adventure.bossbar.BossBar bar) { audience().showBossBar(bar); }
-    @Override public void hideBossBar(@NotNull net.kyori.adventure.bossbar.BossBar bar) { audience().hideBossBar(bar); }
+    @Override public void showBossBar(@NotNull net.kyori.adventure.bossbar.BossBar bar) {
+        if (delegate != null) delegate.showBossBar(bar); else BungeeBossBars.show(player, bar);
+    }
+    @Override public void hideBossBar(@NotNull net.kyori.adventure.bossbar.BossBar bar) {
+        if (delegate != null) delegate.hideBossBar(bar); else BungeeBossBars.hide(player, bar);
+    }
     @Override public void showTitle(@NotNull net.kyori.adventure.title.Title title) { audience().showTitle(title); }
 
 }

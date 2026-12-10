@@ -45,6 +45,28 @@ class LibraryLoaderTest {
     }
 
     @Test
+    void anotherPluginsMiniMessageDoesNotStandInForTheBungeeBridge() {
+        Library bridge = Library.builder().groupId("net.kyori").artifactId("adventure-platform-bungeecord")
+                .version("1").build();
+
+        assertEquals(false, LibraryLoader.complete(name -> name.endsWith("MiniMessage"), bridge));
+        assertEquals(true, LibraryLoader.complete(name -> true, bridge));
+        assertEquals(true, LibraryLoader.complete(name -> name.endsWith("MiniMessage"), LIBRARY));
+        assertEquals(false, LibraryLoader.complete(name -> false, LIBRARY));
+    }
+
+    @Test
+    void onBungeeALibraryAnotherPluginShowsIsNotDownloadedAgain() {
+        Library api = Library.builder().groupId("net.kyori").artifactId("adventure-api").version("1").build();
+        Library bridge = Library.builder().groupId("net.kyori").artifactId("adventure-platform-bungeecord")
+                .version("1").build();
+
+        assertEquals(java.util.Arrays.asList(bridge), LibraryLoader.missing(name -> true, api, bridge));
+        assertEquals(java.util.Arrays.asList(api, bridge), LibraryLoader.missing(name -> false, api, bridge));
+        assertEquals(java.util.Arrays.asList(api), LibraryLoader.missing(name -> true, api));
+    }
+
+    @Test
     void skipsMavenCentralWhenDisabled() {
         LibraryManager manager = mock(LibraryManager.class);
         LibrarySettings settings = LibrarySettings.builder()
