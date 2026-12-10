@@ -20,8 +20,8 @@
             "minimum": 8
           },
           "url": "https://github.com/pnFolder/pnLibrary/releases/download/v0.1.0-dev.14/pnLibrary-0.1.0-dev.14-bukkit-java8.jar",
-          "sha256": "baf74e82c469cfa0c4e01958b28863cbba3fceabd6fa8073437ff572d422a660",
-          "size": 5969528
+          "sha256": "3a4d562170b2a28ac5b27e6a40efe13f2962d57f0b861cbdab13de851c6a7c45",
+          "size": 5971745
         },
         {
           "file": "pnLibrary-0.1.0-dev.14-bungeecord-java8.jar",
@@ -30,8 +30,8 @@
             "minimum": 8
           },
           "url": "https://github.com/pnFolder/pnLibrary/releases/download/v0.1.0-dev.14/pnLibrary-0.1.0-dev.14-bungeecord-java8.jar",
-          "sha256": "2804da60f6ceedbf7722b4eb7ad12391aba9a925b40d0661f88a3a73e85510c8",
-          "size": 5534155
+          "sha256": "37a924a21454138064fa47201492ea3536d1c898464decfa02eaa05170a8118a",
+          "size": 5543666
         },
         {
           "file": "pnLibrary-0.1.0-dev.14-velocity-java17.jar",
@@ -40,8 +40,8 @@
             "minimum": 17
           },
           "url": "https://github.com/pnFolder/pnLibrary/releases/download/v0.1.0-dev.14/pnLibrary-0.1.0-dev.14-velocity-java17.jar",
-          "sha256": "ba458cc94b86344e755e1516428566c32dd3c7e9871e4dac3a0c30277b4d6b2b",
-          "size": 5361829
+          "sha256": "0ac49f2ecf5a991435215136733d3588ad70073de98c7627aba641f157d899aa",
+          "size": 5363917
         },
         {
           "file": "pnLibrary-0.1.0-dev.14-universal.jar",
@@ -50,8 +50,8 @@
             "minimum": 8
           },
           "url": "https://github.com/pnFolder/pnLibrary/releases/download/v0.1.0-dev.14/pnLibrary-0.1.0-dev.14-universal.jar",
-          "sha256": "c0b714ce1895628bda0a5f35749418e466609bb8150a7b3ae6bd4e9d8399133d",
-          "size": 4940942
+          "sha256": "1179a88c8db88b5a02a21f1dda35592b4da29d1ca223bebf8cc54706cccb70a1",
+          "size": 4950510
         }
       ]
     },
